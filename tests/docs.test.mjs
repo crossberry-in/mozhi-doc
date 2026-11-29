@@ -6,12 +6,13 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import { getDocs, getDoc, getNavigation, getHeadings, headingId, sections } from '../lib/docs.mjs';
 import { searchDocs } from '../lib/search.mjs';
+import { completeMarkdown, markdownDocument, markdownMetadata, markdownPath, completeMarkdownPath, markdownIndexPath } from '../lib/markdown-export.mjs';
 
 const docs = getDocs();
 const manifest = JSON.parse(fs.readFileSync('public/reference/migration-manifest.json', 'utf8'));
 
 test('all current and imported documentation has complete, ordered metadata', () => {
-  assert.equal(docs.length, 167);
+  assert.equal(docs.length, 168);
   assert.equal(docs.filter(doc => doc.imported).length, 158);
   assert.equal(docs[0].slug, 'introduction');
   assert.equal(docs[0].href, '/');
@@ -33,7 +34,7 @@ test('headings ignore fenced code and use unique IDs for repeated sections', () 
 });
 
 test('all internal prose links and images resolve to docs or saved assets', () => {
-  const hrefs = new Set(['/', '/docs/', ...docs.map(d => d.href)]);
+  const hrefs = new Set(['/', '/docs/', ...docs.map(d => d.href), completeMarkdownPath, markdownIndexPath, ...docs.map(d => markdownPath(d.slug))]);
   for (const doc of docs) {
     const tree = unified().use(remarkParse).parse(doc.content);
     function visit(node) {
@@ -102,4 +103,30 @@ test('the archive and compiled executables are excluded; historical HTML is sand
   assert.ok(fs.readFileSync('netlify.toml', 'utf8').includes('publish = "out"'));
   assert.ok(fs.readFileSync('netlify.toml', 'utf8').includes('sandbox; default-src'));
   assert.ok(manifest.excluded.every(file => !fs.existsSync(`public/reference/${file.path}`)));
+});
+
+test('the full Markdown bundle includes every complete article body exactly once', () => {
+  const complete = completeMarkdown(docs);
+  for (const doc of docs) {
+    const start = `<!-- mozhi-doc:${doc.slug}:start -->\n`;
+    const end = `\n<!-- mozhi-doc:${doc.slug}:end -->`;
+    assert.equal(complete.split(start).length, 2, doc.slug);
+    const chapter = complete.split(start)[1].split(end)[0];
+    assert.equal(chapter, markdownDocument(doc), doc.slug);
+    assert.ok(chapter.endsWith(doc.content), doc.slug);
+    if (doc.imported) {
+      assert.ok(chapter.includes(doc.sourcePath), doc.slug);
+      assert.ok(chapter.includes(doc.scope === 'native-3.11' ? 'Recorded native 3.11.0' : 'Historical documentation'), doc.slug);
+    }
+  }
+});
+
+test('each Markdown download has an accurate filename, size, and checksum', () => {
+  for (const doc of docs) {
+    const text = markdownDocument(doc);
+    const meta = markdownMetadata(doc);
+    assert.equal(meta.markdown, `/markdown/${doc.slug}.md`);
+    assert.equal(meta.bytes, Buffer.byteLength(text));
+    assert.equal(meta.sha256, createHash('sha256').update(text).digest('hex'));
+  }
 });

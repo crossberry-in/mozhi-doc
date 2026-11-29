@@ -67,6 +67,7 @@ export default function DocsShell({ docs, sections, children }) {
       <aside className={`sidebar ${mobile ? 'is-open' : ''}`} id="docs-navigation" aria-label="Documentation navigation">
         <button className="search-trigger" onClick={openSearch}><Search size={16} /><span>Search documentation...</span><kbd>⌘ K</kbd></button>
         <Link className={`library-nav ${pathname === "/docs/" ? "active" : ""}`} href="/docs/" onClick={() => setMobile(false)}><DocIcon name="book" />Full documentation library<span>{docs.length}</span></Link>
+        <Link className={`complete-docs-nav ${active?.slug === 'complete-markdown' ? 'active' : ''}`} href="/docs/complete-markdown/" onClick={() => setMobile(false)}><FileText size={15} /><span>Complete Markdown docs<small>All {docs.length} pages · full text</small></span><ArrowUpRight size={12} /></Link>
         <div className="sidebar-scroll">
           {sections.map(section => <div className="nav-section" key={section}>
             <button className="section-title" onClick={() => setCollapsed(old => old.includes(section) ? old.filter(s => s !== section) : [...old, section])} aria-expanded={!collapsed.includes(section)}>{section}<span className="section-count">{docs.filter(d => d.section === section).length}</span><ChevronDown size={13} className={collapsed.includes(section) ? 'rotated' : ''} /></button>

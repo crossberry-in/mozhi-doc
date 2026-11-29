@@ -6,6 +6,7 @@ import CodeBlock from './code-block';
 import PageActions from './page-actions';
 import Feedback from './feedback';
 import GithubSlugger from 'github-slugger';
+import { markdownDocument, markdownPath, completeMarkdownPath } from '../lib/markdown-export.mjs';
 
 function plainText(node) { if (typeof node === 'string' || typeof node === 'number') return String(node); if (Array.isArray(node)) return node.map(plainText).join(''); return node?.props ? plainText(node.props.children) : ''; }
 function Markdown({ content, aliases = {} }) {
@@ -21,7 +22,7 @@ function Markdown({ content, aliases = {} }) {
   h5: props => heading(5, props), h6: props => heading(6, props),
   pre: ({ children }) => <>{children}</>,
   code: ({ className, children, node }) => className || node?.position?.start.line !== node?.position?.end.line ? <CodeBlock className={className}>{children}</CodeBlock> : <code>{children}</code>,
-  a: ({ href, children }) => (href === '/' || href?.startsWith('/docs/')) ? <Link href={href}>{children}</Link> : <a href={href} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
+  a: ({ href, children }) => (href === '/' || href?.startsWith('/docs/')) ? <Link href={href}>{children}</Link> : <a href={href} {...(href === completeMarkdownPath || (href?.startsWith('/markdown/') && href.endsWith('.md')) ? { download: true } : {})} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
   table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
 }}>{content}</ReactMarkdown>; }
 
@@ -37,7 +38,7 @@ function Introduction({ doc }) {
 }
 export default function DocArticle({ doc, previous, next }) {
   return <article className="doc-article">
-    <div className="article-topline"><div className="breadcrumb"><span>{doc.section}</span><span className="breadcrumb-slash">/</span><span>{doc.title}</span></div><PageActions title={doc.title} content={`# ${doc.title}\n\n${doc.content}`} /></div>
+    <div className="article-topline"><div className="breadcrumb"><span>{doc.section}</span><span className="breadcrumb-slash">/</span><span>{doc.title}</span></div><div className="article-actions"><a className="download-markdown" href={markdownPath(doc.slug)} download><Download size={13} /><span>Markdown</span></a><PageActions title={doc.title} content={markdownDocument(doc)} /></div></div>
     <div className="article-title"><span className="eyebrow">THE MOZHI DOCUMENTATION</span><h1>{doc.title}<span className="title-period">.</span></h1><p className="article-description">{doc.description}</p></div>
     {doc.imported && <div className={`source-banner ${doc.scope === 'native-3.11' ? 'native-source' : ''}`}><Info size={18} /><div><strong>{doc.scope === 'native-3.11' ? 'Recorded native 3.11.0 documentation' : 'Historical documentation · release-specific'}</strong><p>{doc.scope === 'native-3.11' ? 'Full roadmap text from the saved snapshot. Plans are not implemented features.' : 'Preserved from the previous documentation. Syntax, commands, versions, URLs, and runtime features may be outdated; they are not promises of native 3.11.0 support.'}</p><a href={`/reference/${doc.sourcePath}`} download>Download the unchanged original <ArrowUpRight size={12} /></a><span className="source-filename">{doc.sourcePath}</span></div></div>}
     <div className="markdown">{doc.slug === 'introduction' ? <Introduction doc={doc} /> : <Markdown content={doc.content} aliases={doc.aliases} />}</div>

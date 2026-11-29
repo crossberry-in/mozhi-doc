@@ -73,7 +73,7 @@ The initial content distinguishes the experimental **native 3.11.0** scalar tool
 
 The original backup archive remains ignored and is **not** committed or deployed. Its documentation has now been imported into the new site:
 
-- **158 imported pages:** all 60 Markdown files and all 98 HTML documents, in addition to the 9 new guides.
+- **158 imported pages:** all 60 Markdown files and all 98 HTML documents, alongside the new guides and Markdown-download overview.
 - **443 unchanged original files:** Markdown/HTML sources, examples, libraries, registry JSON, scripts, stylesheets, and image assets live under `public/reference/`.
 - **4 compiled executables excluded:** interpreter/TUI binaries are not documentation and are not republished.
 - Each imported page displays its source path, a release-context warning, and a download link to the unchanged original.
@@ -81,7 +81,7 @@ The original backup archive remains ignored and is **not** committed or deployed
 - Historical HTML originals are sandboxed by Netlify's content-security policy. Their scripts, forms, and old interactive dashboards are intentionally not executed. Converted articles are readable in the new docs layout.
 - `public/reference/migration-manifest.json` records every file, SHA-256 hash, source-to-page mapping, and exclusion. `npm test` verifies completeness and original-file integrity.
 
-The complete library is at `/docs/`. Search lazily loads the full, untruncated Markdown index only when opened, rather than embedding every article body in every page. `prebuild` and `predev` generate the search index. Restart the dev server after editing content to refresh search results.
+The complete library is at `/docs/`. A prominent sidebar link opens `/docs/complete-markdown/`, which explains the full import. Every page has a Markdown download; `/mozhi-complete-docs.md` contains all complete documentation chapters, and `/markdown/index.json` lists individual downloads with checksums. These are generated at build time and are not copies of the backup archive. Search lazily loads the full, untruncated Markdown index only when opened, rather than embedding every article body in every page. `prebuild` and `predev` generate the search index. Restart the dev server after editing content to refresh search results.
 
 The imported native roadmap and future plan are labeled separately from historical interpreter documentation. Historical claims have not been reverified against a current runtime, and links to external services or source repositories may no longer work.
 
@@ -99,4 +99,3 @@ npm run check:export
 ```
 
 Reimporting replaces generated `content/reference-*.md` pages. Keep intentional edits to imported pages backed up before reimporting. Normal Netlify builds require only Node.js; they never access the local backup or Python.
-

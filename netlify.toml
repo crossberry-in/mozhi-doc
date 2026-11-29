@@ -25,3 +25,16 @@
   [headers.values]
     Content-Security-Policy = "sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'"
     X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/markdown/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/mozhi-complete-docs.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    Content-Disposition = "attachment; filename=mozhi-complete-docs.md"
+    Cache-Control = "public, max-age=0, must-revalidate"

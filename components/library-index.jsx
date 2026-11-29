@@ -12,7 +12,7 @@ export default function LibraryIndex({ docs, sections }) {
     <p className="library-badge" role="status">Showing {filtered.length} of {docs.length} pages. Use the sidebar search for full-text search.</p>
     {sections.map(s => {
       const list = filtered.filter(d => d.section === s);
-      return list.length ? <section key={s} className="library-group"><h2>{s}<small>{list.length} pages</small></h2><div className="start-cards">{list.map(d => <Link prefetch={false} className="start-card" key={d.slug} href={d.href}><h3>{d.title}<ArrowUpRight size={14} /></h3><span className="library-badge">{d.imported ? d.scope === 'native-3.11' ? 'Recorded native 3.11.0 scope' : 'Historical · release-specific' : 'Getting oriented'}</span><p>{d.description}</p>{d.sourcePath && <p className="library-source">{d.sourcePath}</p>}</Link>)}</div></section> : null;
+      return list.length ? <section key={s} className="library-group"><h2>{s}<small>{list.length} pages</small></h2><div className="start-cards">{list.map(d => <div className="start-card" key={d.slug}><Link prefetch={false} className="library-read-link" href={d.href}><h3>{d.title}<ArrowUpRight size={14} /></h3><span className="library-badge">{d.imported ? d.scope === 'native-3.11' ? 'Recorded native 3.11.0 scope' : 'Historical · release-specific' : 'Getting oriented'}</span><p>{d.description}</p>{d.sourcePath && <p className="library-source">{d.sourcePath}</p>}</Link><a className="library-markdown-link" href={`/markdown/${d.slug}.md`} download>Download Markdown ↓</a></div>)}</div></section> : null;
     })}
     {!filtered.length && <p className="library-empty">No pages found. Try a different title, path, or category.</p>}
   </>;

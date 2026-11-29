@@ -16,3 +16,6 @@ test-results/
 
 .venv/
 public/docs-search.json
+
+public/markdown/
+public/mozhi-complete-docs.md
