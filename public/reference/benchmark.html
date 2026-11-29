@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benchmarks — Mozhi</title>
+    <meta name="description" content="Mozhi interpreter performance against reference workloads.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="google-site-verification" content="JNO-V5ppCc6ne0IM7bPS9bfRnWuQ8LtmBHulqcz9FkE" />
+    <script>
+(function(){try{var t=localStorage.getItem('md3-theme');document.documentElement.setAttribute('data-theme',t||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+    <link rel="stylesheet" href="md3.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23415F91'/><stop offset='1' stop-color='%23705575'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='71' font-size='58' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>M</text></svg>">
+    <style>
+
+        /* ===== Animated Benchmark Page Styles ===== */
+
+        .bench-hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+            background: linear-gradient(135deg, var(--md-primary-container) 0%, var(--md-surface) 100%);
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .bench-hero h1 {
+            font-size: 42px;
+            font-weight: 900;
+            color: var(--md-on-surface);
+            margin-bottom: 8px;
+            border: none;
+            letter-spacing: -0.02em;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .bench-hero .subtitle {
+            font-size: 18px;
+            color: var(--md-primary);
+            font-weight: 600;
+            animation: fadeInDown 0.8s ease-out 0.15s both;
+        }
+
+        .bench-hero .meta {
+            font-size: 14px;
+            color: var(--md-on-surface-variant);
+            margin-top: 12px;
+            font-family: var(--font-mono);
+            animation: fadeInDown 0.8s ease-out 0.3s both;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 32px 0;
+        }
+
+        .stat-card {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--primary);
+            font-family: var(--font-mono);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .stat-card.c-lang .stat-value { color: #3AAFA9; }
+        .stat-card.python .stat-value { color: #E6A23C; }
+        .stat-card.mozhi .stat-value { color: #4C6EF5; }
+        .stat-card.fast .stat-value { color: #9A4FF5; }
+
+        /* Chart container */
+        .chart-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 32px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 0.4s forwards;
+        }
+
+        .chart-container h2 {
+            margin-top: 0;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        .chart-wrapper-two {
+            position: relative;
+            height: 350px;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        /* Race animation */
+        .race-section {
+            margin: 48px 0;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 0.5s forwards;
+        }
+
+        .race-section h2 {
+            text-align: center;
+        }
+
+        .race-track {
+            background: var(--bg-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin-top: 24px;
+        }
+
+        .race-lane {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 16px;
+        }
+
+        .race-label {
+            width: 120px;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .race-bar-container {
+            flex: 1;
+            background: var(--md-outline-variant);
+            border-radius: 8px;
+            height: 32px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .race-bar {
+            height: 100%;
+            border-radius: 8px;
+            width: 0%;
+            transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            font-family: var(--font-mono);
+        }
+
+        .race-bar.c-lang { background: linear-gradient(90deg, #3AAFA9, #2DD4BF); }
+        .race-bar.python { background: linear-gradient(90deg, #E6A23C, #FBBF24); }
+        .race-bar.mozhi { background: linear-gradient(90deg, #4C6EF5, #818CF8); }
+        .race-bar.fast { background: linear-gradient(90deg, #9A4FF5, #C084FC); }
+
+        .race-time {
+            width: 80px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Results table */
+        .results-table {
+            margin: 32px 0;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 0.6s forwards;
+        }
+
+        /* Static image */
+        .static-chart {
+            margin: 32px 0;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 0.7s forwards;
+        }
+
+        .static-chart img {
+            max-width: 100%;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Animated counter */
+        .counter {
+            display: inline-block;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Keyframes */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .winner-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #10B981;
+            color: white;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Tabs */
+        .bench-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .bench-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s ease;
+        }
+
+        .bench-tab:hover {
+            color: var(--primary);
+        }
+
+        .bench-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeInUp 0.4s ease-out;
+        }
+    
+</style>
+</head>
+<body>
+    <header class="md-appbar" id="appbar">
+        <button class="md-iconbtn md-menu-btn" id="menuToggle" aria-label="Open navigation menu">
+            <span class="msym">menu</span>
+        </button>
+        <a href="index.html" class="md-brand">
+            <span class="md-brand-badge">M</span>
+            Mozhi
+        </a>
+        <span class="md-version-chip">v3.7.0</span>
+        <span class="md-appbar-spacer"></span>
+        <a class="md-iconbtn" href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener" aria-label="GitHub repository">
+            <span class="msym">code</span>
+        </a>
+        <button class="md-iconbtn" id="themeToggle" aria-label="Toggle dark theme">
+            <span class="msym">dark_mode</span>
+        </button>
+    </header>
+
+    <aside class="md-drawer" id="drawer">
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Getting started</div>
+        <a href="index.html"><span class="msym">home</span>Overview</a>
+        <a href="install.html"><span class="msym">download</span>Installation</a>
+        <a href="quickstart.html"><span class="msym">rocket_launch</span>Quick start</a>
+        <a href="examples.html"><span class="msym">code_blocks</span>Examples</a>
+        <a href="packages.html"><span class="msym">packages</span>Packages</a>
+        <a href="v37.html"><span class="msym">auto_awesome</span>What's new in v3.7</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Language</div>
+            <a href="errors/index.html"><span class="msym">error</span>Error reference</a>
+        <a href="spec.html"><span class="msym">menu_book</span>Specification</a>
+        <a href="libs.html"><span class="msym">inventory_2</span>Standard library</a>
+        <a href="benchmark.html" class="active"><span class="msym">speed</span>Benchmarks</a>
+        <a href="roadmap.html"><span class="msym">map</span>Roadmap</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Guides</div>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/WEB_GUIDE.md" target="_blank" rel="noopener"><span class="msym">language</span>Web guide</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/TESTING.md" target="_blank" rel="noopener"><span class="msym">fact_check</span>Testing guide</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/CLI.md" target="_blank" rel="noopener"><span class="msym">terminal</span>CLI reference</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Project</div>
+        <a href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener"><span class="msym">deployed_code</span>Source code</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="msym">history</span>Changelog</a>
+    </div>
+</aside>
+    <div class="md-scrim" id="scrim"></div>
+
+    <div class="md-content">
+        <main class="md-main-col">
+<main class="main">
+            <section class="md-hero">
+                <div class="md-hero-kicker">updated for v3.5.1</div>
+                <h1>Benchmarks</h1>
+                <p>The v3.5.1 evaluator is ~2.4× faster on loop/call workloads than the previous
+                release and about 10× faster than the 1056 ms one-million-iteration float-loop
+                baseline measured at the start of the cycle — see the
+                <a href="v37.html#perf">full v3.5.1 table</a>. Reproduce everything with
+                <code>bash bench/run_bench.sh</code> from the source repository.</p>
+            </section>
+            <!-- Hero -->
+            <div class="bench-hero">
+                <h1>Performance Benchmarks</h1>
+                <div class="subtitle">mozhi-mini vs mozhi-fast</div>
+                <div class="meta">Measured on x86_64 Linux &middot; August 2026 &middot; median of 3 runs</div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-row">
+                <div class="stat-card fast">
+                    <div class="stat-value"><span class="counter" data-target="4269" data-suffix="ms">0</span></div>
+                    <div class="stat-label">mozhi-fast &middot; Loop Sum 10M</div>
+                </div>
+                <div class="stat-card mozhi">
+                    <div class="stat-value"><span class="counter" data-target="7067" data-suffix="ms">0</span></div>
+                    <div class="stat-label">mozhi-mini &middot; Loop Sum 10M</div>
+                </div>
+                <div class="stat-card fast">
+                    <div class="stat-value"><span class="counter" data-target="1" data-suffix=".7x">0</span></div>
+                    <div class="stat-label">mozhi-fast speedup</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bench-tabs">
+                <button class="bench-tab active" onclick="switchTab('animated')">Animated Charts</button>
+                <button class="bench-tab" onclick="switchTab('race')">Race Animation</button>
+                <button class="bench-tab" onclick="switchTab('static')">Static Image</button>
+                <button class="bench-tab" onclick="switchTab('table')">Results Table</button>
+            </div>
+
+            <!-- Tab: Animated Charts -->
+            <div id="tab-animated" class="tab-content active">
+                <div class="chart-container">
+                    <h2>Execution Time Comparison <span class="winner-badge">C Wins</span></h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">Lower is better. Log scale due to large differences.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-time"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h2>Relative Speed (C = 1&times; baseline)</h2>
+                    <p style="color: var(--text-muted); font-size: 14px;">How many times slower than C. Log scale.</p>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-relative"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Race Animation -->
+            <div id="tab-race" class="tab-content">
+                <div class="race-section">
+                    <h2>Benchmark Race: Fibonacci(30)</h2>
+                    <p style="text-align: center; color: var(--text-muted);">Watch the race &mdash; bars animate to scale. Shorter = faster.</p>
+                    <div class="race-track">
+                        <div class="race-lane">
+                            <div class="race-label" style="color: #9A4FF5;">mozhi-fast</div>
+                            <div class="race-bar-container">
+                                <div class="race-bar fast" data-width="80">1,767.9ms</div>
+                            </div>
+                            <div class="race-time">1,767.9ms</div>
+                        </div>
+                        <div class="race-lane">
+                            <div class="race-label" style="color: #4C6EF5;">mozhi-mini</div>
+                            <div class="race-bar-container">
+                                <div class="race-bar mozhi" data-width="100">2,209.3ms</div>
+                            </div>
+                            <div class="race-time">2,209.3ms</div>
+                        </div>
+                    </div>
+                    <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 13px;">
+                        Click the "Replay Race" button to watch again.
+                    </p>
+                    <div style="text-align: center;">
+                        <button class="btn btn-primary" onclick="replayRace()">Replay Race</button>
+                    </div>
+                </div>
+
+                <div class="race-section">
+                    <h2>Benchmark Race: Loop Sum 10M</h2>
+                    <div class="race-track">
+                        <div class="race-lane">
+                            <div class="race-label" style="color: #9A4FF5;">mozhi-fast</div>
+                            <div class="race-bar-container">
+                                <div class="race-bar fast" data-width="60">4,269.4ms</div>
+                            </div>
+                            <div class="race-time">4,269.4ms</div>
+                        </div>
+                        <div class="race-lane">
+                            <div class="race-label" style="color: #4C6EF5;">mozhi-mini</div>
+                            <div class="race-bar-container">
+                                <div class="race-bar mozhi" data-width="100">7,066.8ms</div>
+                            </div>
+                            <div class="race-time">7,066.8ms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Static Image -->
+            <div id="tab-static" class="tab-content">
+                <div class="static-chart">
+                    <h2>Static Benchmark Chart (PNG)</h2>
+                    <p style="color: var(--text-muted);">Generated with matplotlib at 200 DPI. Suitable for embedding in documents.</p>
+                    <img src="benchmark-results.png" alt="mozhi-mini vs mozhi-fast benchmark results" loading="lazy">
+                </div>
+            </div>
+
+            <!-- Tab: Results Table -->
+            <div id="tab-table" class="tab-content">
+                <div class="results-table">
+                    <h2>Full Results Table</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Benchmark</th>
+                                <th>mozhi-mini</th>
+                                <th>mozhi-fast</th>
+                                <th>Speedup</th>
+                                <th>Winner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Fibonacci(28)</strong><br>Recursive</td>
+                                <td>911.6 ms</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">680.8 ms</span></td>
+                                <td>~1.3&times;</td>
+                                <td><span class="winner-badge">mozhi-fast</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fibonacci(30)</strong><br>Recursive</td>
+                                <td>2,209.3 ms</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">1,767.9 ms</span></td>
+                                <td>~1.25&times;</td>
+                                <td><span class="winner-badge">mozhi-fast</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Loop Sum</strong><br>10M iterations</td>
+                                <td>7,066.8 ms</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">4,269.4 ms</span></td>
+                                <td>~1.7&times;</td>
+                                <td><span class="winner-badge">mozhi-fast</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Analysis</h3>
+                    <div class="note">
+                        <p><strong>mozhi-mini</strong> is a tree-walking interpreter. It walks the AST directly
+                        without compiling to bytecode.</p>
+                    </div>
+                    <div class="note">
+                        <p><strong>mozhi-fast</strong> is ~1.25&ndash;1.7&times; faster than mozhi-mini by compiling
+                        Mozhi to bytecode and running it on a stack-based VM.</p>
+                    </div>
+
+                    <h3>mozhi-fast vs mozhi-mini</h3>
+                    <p>Both run the <em>identical</em> Mozhi source.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Benchmark</th>
+                                <th>mozhi-fast</th>
+                                <th>mozhi-mini</th>
+                                <th>Speedup</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Fibonacci(28)</strong><br>Recursive</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">680.8 ms</span></td>
+                                <td>911.6 ms</td>
+                                <td>~1.3&times;</td>
+                                <td>317811</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Fibonacci(30)</strong><br>Recursive</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">1,767.9 ms</span></td>
+                                <td>2,209.3 ms</td>
+                                <td>~1.25&times;</td>
+                                <td>832040</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Loop Sum</strong><br>10M iterations</td>
+                                <td><span style="color:#9A4FF5;font-weight:700;">4,269.4 ms</span></td>
+                                <td>7,066.8 ms</td>
+                                <td>~1.7&times;</td>
+                                <td>49999995000000 <em>(correct)</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="note">
+                        <p><strong>mozhi-fast</strong> has two engines: a bytecode VM (~1.4&ndash;1.8&times;
+                        faster than mozhi-mini) and a <strong>native codegen (`--native`)</strong> that
+                        compiles to C with gcc -O2 (~13&ndash;26&times; faster, approaching native speed).
+                        Both produce <strong>correct 64-bit results</strong> where mozhi-mini's 32-bit
+                        integers overflow. Full details:
+                        <a href="docs/mozhi-fast.md">docs/mozhi-fast.md</a>.</p>
+                    </div>
+
+                    <h3>Roadmap: Performance Improvements</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Phase</th><th>Feature</th><th>Expected Speedup</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>Tree-walking interpreter (mozhi-mini)</td><td>Baseline</td><td>&#10003; Done</td></tr>
+                            <tr><td>2</td><td>Bytecode VM (mozhi-fast, Rust)</td><td>~1.3&ndash;1.7&times; faster</td><td>&#10003; Done</td></tr>
+                            <tr><td>3</td><td>JIT compilation (hot path optimization)</td><td>10&ndash;50&times; faster</td><td>Planned</td></tr>
+                            <tr><td>4</td><td>Native code generation (LLVM backend)</td><td>Approach C speed</td><td>Planned</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h2>Benchmark Methodology</h2>
+            <ul>
+                <li><strong>Platform:</strong> x86_64 Linux</li>
+                <li><strong>mozhi-mini:</strong> <code>mozhi fib.mz</code> (tree-walking interpreter)</li>
+                <li><strong>mozhi-fast:</strong> <code>mozhi-fast fib.mz</code> (bytecode VM)</li>
+                <li><strong>Measurement:</strong> median of 3 runs (wall-clock, <code>time.perf_counter</code>)</li>
+                <li><strong>Correctness:</strong> Both implementations produce identical results: Fib(28)=317811, Fib(30)=832040, Loop Sum=49999995000000</li>
+            </ul>
+
+            <h2>Benchmark Code</h2>
+            <p>Both implementations run the identical Mozhi source:</p>
+
+            <h3>fib.mz</h3>
+            <pre><code>fn fibonacci(n) {
+    if n &lt;= 1 {
+        return n
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2)
+}
+
+echo("Fib(30) = ", fibonacci(30))</code></pre>
+
+            <div class="footer">
+                <p>Copyright &copy; 2026 crossberry-in.</p>
+                <p><a href="https://github.com/crossberry-in/mozhi-doc">View on GitHub</a></p>
+            </div>
+        </main>
+<script>
+        // ===== Sidebar Toggle =====
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ===== Tab Switching =====
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.bench-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Trigger animations
+            if (tabName === 'animated') {
+                setTimeout(initCharts, 100);
+            }
+            if (tabName === 'race') {
+                setTimeout(startRace, 200);
+            }
+        }
+
+        // ===== Animated Counter =====
+        function animateCounter(el) {
+            const target = parseInt(el.dataset.target);
+            const suffix = el.dataset.suffix || '';
+            const duration = 1500;
+            const start = performance.now();
+
+            function update(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+                const current = Math.floor(target * eased);
+                el.textContent = current.toLocaleString() + suffix;
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    el.textContent = target.toLocaleString() + suffix;
+                }
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Start counters on page load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.counter').forEach(c => animateCounter(c));
+            setTimeout(initCharts, 300);
+        });
+
+        // ===== Chart.js Charts =====
+        let chart1 = null, chart2 = null;
+
+        function initCharts() {
+            // Chart 1: Execution Time
+            const ctx1 = document.getElementById('chart-time');
+            if (chart1) chart1.destroy();
+            chart1 = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Fibonacci(28)', 'Fibonacci(30)', 'Loop Sum 10M'],
+                    datasets: [
+                        {
+                            label: 'mozhi-mini',
+                            data: [911.6, 2209.3, 7066.8],
+                            backgroundColor: 'rgba(76, 110, 245, 0.8)',
+                            borderColor: '#4C6EF5',
+                            borderWidth: 2,
+                        },
+                        {
+                            label: 'mozhi-fast',
+                            data: [680.8, 1767.9, 4269.4],
+                            backgroundColor: 'rgba(154, 79, 245, 0.8)',
+                            borderColor: '#9A4FF5',
+                            borderWidth: 2,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart',
+                        delay: function(ctx) {
+                            return ctx.dataIndex * 200 + ctx.datasetIndex * 300;
+                        },
+                    },
+                    scales: {
+                        y: {
+                            type: 'logarithmic',
+                            title: { display: true, text: 'Time (milliseconds)' },
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                        },
+                        x: {
+                            grid: { display: false },
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { size: 13 } },
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString() + ' ms';
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+
+            // Chart 2: Relative Speed
+            const ctx2 = document.getElementById('chart-relative');
+            if (chart2) chart2.destroy();
+            chart2 = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['Fibonacci(28)', 'Fibonacci(30)', 'Loop Sum 10M'],
+                    datasets: [
+                        {
+                            label: 'mozhi-mini (baseline)',
+                            data: [1, 1, 1],
+                            backgroundColor: 'rgba(76, 110, 245, 0.8)',
+                            borderColor: '#4C6EF5',
+                            borderWidth: 2,
+                        },
+                        {
+                            label: 'mozhi-fast',
+                            data: [0.75, 0.80, 0.60],
+                            backgroundColor: 'rgba(154, 79, 245, 0.8)',
+                            borderColor: '#9A4FF5',
+                            borderWidth: 2,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart',
+                        delay: function(ctx) {
+                            return ctx.dataIndex * 200 + ctx.datasetIndex * 300;
+                        },
+                    },
+                    scales: {
+                        x: {
+                            type: 'logarithmic',
+                            title: { display: true, text: 'Relative Time (C = 1x, log scale)' },
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                        },
+                        y: {
+                            grid: { display: false },
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { size: 13 } },
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ctx.dataset.label + ': ' + ctx.parsed.x.toLocaleString() + 'x slower';
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+
+        // ===== Race Animation =====
+        function startRace() {
+            const bars = document.querySelectorAll('.race-bar');
+            bars.forEach(bar => {
+                bar.style.width = '0%';
+            });
+            setTimeout(() => {
+                bars.forEach(bar => {
+                    const width = bar.dataset.width;
+                    bar.style.width = width + '%';
+                });
+            }, 100);
+        }
+
+        function replayRace() {
+            startRace();
+        }
+    </script>
+            <div class="md-footer">
+                <span>Mozhi — one language, full-stack development.</span>
+                <span class="md-spacer"></span>
+                <a href="https://github.com/crossberry-in" target="_blank" rel="noopener"><span class="msym">github</span>GitHub</a><a href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener"><span class="msym">code</span>mozhi</a><a href="https://github.com/crossberry-in/mozhi-doc" target="_blank" rel="noopener"><span class="msym">description</span>mozhi-doc</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="md3.js"></script>
+</body>
+</html>

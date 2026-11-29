@@ -4,13 +4,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Search, Github, ArrowUpRight, ChevronDown, ChevronRight, Sun, Moon, Menu, X, CornerDownLeft, FileText, MessageSquare, Command } from 'lucide-react';
 import { DocIcon, Mark } from './icons';
+import { searchDocs } from '../lib/search.mjs';
 
 export default function DocsShell({ docs, sections, children }) {
   const pathname = usePathname();
   const active = docs.find(doc => doc.href === pathname || doc.href.replace(/\/$/, '') === pathname || pathname === `/docs/${doc.slug}/`);
   const [mobile, setMobile] = useState(false);
   const [theme, setTheme] = useState('dark');
-  const [collapsed, setCollapsed] = useState([]);
+  const [collapsed, setCollapsed] = useState(() => sections.slice(4).filter(section => section !== active?.section));
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(0);
   const [activeHeading, setActiveHeading] = useState('');
@@ -18,17 +19,26 @@ export default function DocsShell({ docs, sections, children }) {
   const search = useRef(null);
   const resultRefs = useRef([]);
   const lastFocus = useRef(null);
-  const results = docs.filter(d => `${d.title} ${d.description} ${d.content}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const [searchIndex, setSearchIndex] = useState(null);
+  const [searchError, setSearchError] = useState(false);
+  const indexPromise = useRef(null);
+  const results = searchDocs(searchIndex || docs.map(d => ({ ...d, text: '' })), query);
+  function loadSearch() {
+    if (!indexPromise.current) {
+      setSearchError(false);
+      indexPromise.current = fetch('/docs-search.json').then(r => { if (!r.ok) throw new Error('Search index unavailable'); return r.json(); }).then(setSearchIndex).catch(() => { indexPromise.current = null; setSearchError(true); });
+    }
+  }
 
-  function openSearch() { lastFocus.current = document.activeElement; setQuery(''); setSelected(0); dialog.current.showModal(); requestAnimationFrame(() => search.current?.focus()); }
+  function openSearch() { loadSearch(); lastFocus.current = document.activeElement; setQuery(''); setSelected(0); dialog.current.showModal(); requestAnimationFrame(() => search.current?.focus()); }
   function closeSearch() { dialog.current.close(); lastFocus.current?.focus(); }
   useEffect(() => {
     setTheme(document.documentElement.dataset.theme || 'dark');
-    const handler = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dialog.current.open) dialog.current.close(); else { lastFocus.current = document.activeElement; dialog.current.showModal(); search.current?.focus(); } } };
+    const handler = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dialog.current.open) dialog.current.close(); else { openSearch(); } } };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, []);
-  useEffect(() => { setMobile(false); dialog.current?.close(); setActiveHeading(''); }, [pathname]);
+  useEffect(() => { setMobile(false); dialog.current?.close(); setActiveHeading(''); setCollapsed(old => old.filter(section => section !== active?.section)); }, [pathname, active?.section]);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => { for (const e of entries) if (e.isIntersecting) setActiveHeading(e.target.id); }, { rootMargin: '-90px 0px -65% 0px' });
     document.querySelectorAll('article h2[id]').forEach(el => observer.observe(el));
@@ -56,10 +66,11 @@ export default function DocsShell({ docs, sections, children }) {
       {mobile && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMobile(false)} />}
       <aside className={`sidebar ${mobile ? 'is-open' : ''}`} id="docs-navigation" aria-label="Documentation navigation">
         <button className="search-trigger" onClick={openSearch}><Search size={16} /><span>Search documentation...</span><kbd>⌘ K</kbd></button>
+        <Link className={`library-nav ${pathname === "/docs/" ? "active" : ""}`} href="/docs/" onClick={() => setMobile(false)}><DocIcon name="book" />Full documentation library<span>{docs.length}</span></Link>
         <div className="sidebar-scroll">
           {sections.map(section => <div className="nav-section" key={section}>
-            <button className="section-title" onClick={() => setCollapsed(old => old.includes(section) ? old.filter(s => s !== section) : [...old, section])} aria-expanded={!collapsed.includes(section)}>{section}<ChevronDown size={13} className={collapsed.includes(section) ? 'rotated' : ''} /></button>
-            {!collapsed.includes(section) && <nav aria-label={section}>{docs.filter(d => d.section === section).map(d => <Link key={d.slug} href={d.href} onClick={() => setMobile(false)} aria-current={active?.slug === d.slug ? 'page' : undefined} className={`nav-link ${active?.slug === d.slug ? 'active' : ''}`}><DocIcon name={d.icon} /><span>{d.title}</span>{active?.slug === d.slug && <span className="active-dot" />}</Link>)}</nav>}
+            <button className="section-title" onClick={() => setCollapsed(old => old.includes(section) ? old.filter(s => s !== section) : [...old, section])} aria-expanded={!collapsed.includes(section)}>{section}<span className="section-count">{docs.filter(d => d.section === section).length}</span><ChevronDown size={13} className={collapsed.includes(section) ? 'rotated' : ''} /></button>
+            {!collapsed.includes(section) && <nav aria-label={section}>{docs.filter(d => d.section === section).map(d => <Link key={d.slug} href={d.href} prefetch={false} onClick={() => setMobile(false)} aria-current={active?.slug === d.slug ? 'page' : undefined} className={`nav-link ${active?.slug === d.slug ? 'active' : ''}`}><DocIcon name={d.icon} /><span>{d.title}</span>{active?.slug === d.slug && <span className="active-dot" />}</Link>)}</nav>}
           </div>)}
           <div className="sidebar-links"><a href="https://github.com/crossberry-in/mozhi-doc" target="_blank" rel="noreferrer"><Github size={15} />GitHub repository<ArrowUpRight size={12} /></a><a href="https://github.com/crossberry-in/mozhi-doc/issues" target="_blank" rel="noreferrer"><MessageSquare size={15} />Help & feedback<ArrowUpRight size={12} /></a></div>
         </div>
@@ -69,7 +80,7 @@ export default function DocsShell({ docs, sections, children }) {
       {active && <aside className="page-outline" aria-label="On this page"><div className="outline-sticky"><div className="outline-label"><span className="outline-lines">☷</span> On this page</div><nav>{active.headings.map(h => <a key={h.id} className={activeHeading === h.id || (!activeHeading && h.id === active.headings[0]?.id) ? 'selected' : ''} href={`#${h.id}`}>{h.title}</a>)}</nav><div className="outline-links"><a href={`https://github.com/crossberry-in/mozhi-doc/edit/${process.env.NEXT_PUBLIC_DOCS_BRANCH || 'main'}/content/${active.slug}.md`} target="_blank" rel="noreferrer"><FileText size={14} />Edit this page<ArrowUpRight size={12} /></a><a href="https://github.com/crossberry-in/mozhi-doc/issues/new" target="_blank" rel="noreferrer"><CircleFeedback />Give us feedback<ArrowUpRight size={12} /></a></div><div className="outline-note"><span className="note-dot" /> Built in the open.<p>Better with your ideas.</p><Link href="/docs/contributing/">Contribute to the docs <ArrowUpRight size={12} /></Link></div></div></aside>}
     </div>
     <dialog ref={dialog} className="search-dialog" onClick={e => { if (e.target === dialog.current) closeSearch(); }}>
-      <div className="search-modal"><div className="search-input-wrap"><Search size={20} /><input ref={search} value={query} placeholder="What would you like to learn?" aria-label="Search documentation" role="combobox" aria-controls="search-results" aria-expanded="true" aria-activedescendant={results[selected] ? `result-${results[selected].slug}` : undefined} onChange={e => { setQuery(e.target.value); setSelected(0); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const next = (selected + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(1, results.length); setSelected(next); resultRefs.current[next]?.scrollIntoView({ block: 'nearest' }); } if (e.key === 'Enter') resultRefs.current[selected]?.click(); }} /><button onClick={closeSearch} className="escape-key">esc</button></div><div className="search-results" id="search-results" role="listbox" aria-label="Documentation results"><p className="results-label">{query ? `${results.length} results` : 'Explore the documentation'}</p>{results.length ? results.map((d, i) => <Link ref={el => { resultRefs.current[i] = el; }} href={d.href} id={`result-${d.slug}`} role="option" aria-selected={selected === i} key={d.slug} className={`search-result ${i === selected ? 'selected' : ''}`} onMouseMove={() => setSelected(i)} onClick={() => { closeSearch(); setMobile(false); }}><DocIcon name={d.icon} /><span><strong>{d.title}</strong><small>{d.section} · {d.description}</small></span><CornerDownLeft size={15} /></Link>) : <div className="no-results"><Search size={24} /><strong>No pages found</strong><p>Try “installation”, “functions”, or “native”.</p></div>}</div><div className="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><CornerDownLeft size={12} /> to open</span><span><Command size={12} /> K to toggle</span></div></div>
+      <div className="search-modal"><div className="search-input-wrap"><Search size={20} /><input ref={search} value={query} placeholder="What would you like to learn?" aria-label="Search documentation" role="combobox" aria-controls="search-results" aria-expanded="true" aria-activedescendant={results[selected] ? `result-${results[selected].slug}` : undefined} onChange={e => { setQuery(e.target.value); setSelected(0); }} onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const next = (selected + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(1, results.length); setSelected(next); resultRefs.current[next]?.scrollIntoView({ block: 'nearest' }); } if (e.key === 'Enter') resultRefs.current[selected]?.click(); }} /><button onClick={closeSearch} className="escape-key">esc</button></div>{searchError && <p className="search-status" role="alert">Full-text search could not load. Searching page titles only. <button onClick={loadSearch}>Retry</button></p>}{!searchIndex && !searchError && <p className="search-status" role="status">Loading the full documentation index…</p>}<div className="search-results" id="search-results" role="listbox" aria-label="Documentation results"><p className="results-label">{query ? `${results.length} results` : 'Explore the documentation'}</p>{results.length ? results.map((d, i) => <Link ref={el => { resultRefs.current[i] = el; }} href={d.href} id={`result-${d.slug}`} prefetch={false} role="option" aria-selected={selected === i} key={d.slug} className={`search-result ${i === selected ? 'selected' : ''}`} onMouseMove={() => setSelected(i)} onClick={() => { closeSearch(); setMobile(false); }}><DocIcon name={d.icon} /><span><strong>{d.title}</strong><small>{d.section} · {d.description}</small></span><CornerDownLeft size={15} /></Link>) : <div className="no-results"><Search size={24} /><strong>No pages found</strong><p>Try “installation”, “functions”, or “native”.</p></div>}</div><div className="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><CornerDownLeft size={12} /> to open</span><span><Command size={12} /> K to toggle</span></div></div>
     </dialog>
   </>;
 }

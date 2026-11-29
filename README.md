@@ -20,6 +20,7 @@ Open port 3000. The development server binds to `0.0.0.0` for hosted previews.
 ```sh
 npm test
 npm run build
+npm run check:export
 ```
 
 The site uses Next.js static export. Production files are written to `out/`; no server, database, credentials, or external API calls are required to build or serve the documentation. Serve `out/` with any static web server. `next start` does not serve static exports.
@@ -68,4 +69,34 @@ Helpfulness votes stay in the visitor's browser; no analytics or server-side fee
 
 The initial content distinguishes the experimental **native 3.11.0** scalar toolchain from older interpreter releases. It does not claim that the historical npm interpreter is the native compiler. This repository contains the docs application, not the compiler implementation.
 
-The previous repository snapshot remains only in an ignored local workspace backup. It is not part of this application, Git commits, or Netlify's published output.
+## Complete documentation migration
+
+The original backup archive remains ignored and is **not** committed or deployed. Its documentation has now been imported into the new site:
+
+- **158 imported pages:** all 60 Markdown files and all 98 HTML documents, in addition to the 9 new guides.
+- **443 unchanged original files:** Markdown/HTML sources, examples, libraries, registry JSON, scripts, stylesheets, and image assets live under `public/reference/`.
+- **4 compiled executables excluded:** interpreter/TUI binaries are not documentation and are not republished.
+- Each imported page displays its source path, a release-context warning, and a download link to the unchanged original.
+- Old Markdown/HTML URLs redirect to their migrated pages through the generated `public/_redirects` file. Legacy heading anchors are retained where they correspond to a migrated heading.
+- Historical HTML originals are sandboxed by Netlify's content-security policy. Their scripts, forms, and old interactive dashboards are intentionally not executed. Converted articles are readable in the new docs layout.
+- `public/reference/migration-manifest.json` records every file, SHA-256 hash, source-to-page mapping, and exclusion. `npm test` verifies completeness and original-file integrity.
+
+The complete library is at `/docs/`. Search lazily loads the full, untruncated Markdown index only when opened, rather than embedding every article body in every page. `prebuild` and `predev` generate the search index. Restart the dev server after editing content to refresh search results.
+
+The imported native roadmap and future plan are labeled separately from historical interpreter documentation. Historical claims have not been reverified against a current runtime, and links to external services or source repositories may no longer work.
+
+### Reproduce an import
+
+This is a one-time migration tool, not a build requirement:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/requirements-import.txt
+.venv/bin/python scripts/import-backup.py path/to/verified-backup.tar.gz
+npm test
+npm run build
+npm run check:export
+```
+
+Reimporting replaces generated `content/reference-*.md` pages. Keep intentional edits to imported pages backed up before reimporting. Normal Netlify builds require only Node.js; they never access the local backup or Python.
+

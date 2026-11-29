@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mozhi Programming Language — Documentation</title>
+    <meta name="description" content="Official documentation for the Mozhi programming language — a fast, safe, modern statically-typed language.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="google-site-verification" content="JNO-V5ppCc6ne0IM7bPS9bfRnWuQ8LtmBHulqcz9FkE" />
+    <script>
+    (function(){try{var t=localStorage.getItem('md3-theme');document.documentElement.setAttribute('data-theme',t||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+    <link rel="stylesheet" href="md3.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23415F91'/><stop offset='1' stop-color='%23705575'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='71' font-size='58' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>M</text></svg>">
+</head>
+<body>
+    <header class="md-appbar" id="appbar">
+        <button class="md-iconbtn md-menu-btn" id="menuToggle" aria-label="Open navigation menu">
+            <span class="msym">menu</span>
+        </button>
+        <a href="index.html" class="md-brand">
+            <span class="md-brand-badge">M</span>
+            Mozhi
+        </a>
+        <span class="md-version-chip">v3.7.0</span>
+        <span class="md-appbar-spacer"></span>
+        <a class="md-iconbtn" href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener" aria-label="GitHub repository">
+            <span class="msym">code</span>
+        </a>
+        <button class="md-iconbtn" id="themeToggle" aria-label="Toggle dark theme">
+            <span class="msym">dark_mode</span>
+        </button>
+    </header>
+
+    <aside class="md-drawer" id="drawer">
+        <div class="md-drawer-section">
+            <div class="md-drawer-heading">Getting started</div>
+            <a href="index.html" class="active"><span class="msym">home</span>Overview</a>
+            <a href="install.html"><span class="msym">download</span>Installation</a>
+            <a href="quickstart.html"><span class="msym">rocket_launch</span>Quick start</a>
+            <a href="examples.html"><span class="msym">code_blocks</span>Examples</a>
+        <a href="packages.html"><span class="msym">packages</span>Packages</a>
+        <a href="v37.html"><span class="msym">auto_awesome</span>What's new in v3.7</a>
+        </div>
+        <div class="md-drawer-section">
+            <div class="md-drawer-heading">Language</div>
+            <a href="errors/index.html"><span class="msym">error</span>Error reference</a>
+            <a href="spec.html"><span class="msym">menu_book</span>Specification</a>
+            <a href="libs.html"><span class="msym">inventory_2</span>Standard library</a>
+            <a href="benchmark.html"><span class="msym">speed</span>Benchmarks</a>
+            <a href="roadmap.html"><span class="msym">map</span>Roadmap</a>
+        </div>
+        <div class="md-drawer-section">
+            <div class="md-drawer-heading">Guides</div>
+            <a href="docs/generated/index.html"><span class="msym">menu_book</span>All Markdown docs</a>
+            <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/WEB_GUIDE.md" target="_blank" rel="noopener"><span class="msym">language</span>Web guide</a>
+            <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/TESTING.md" target="_blank" rel="noopener"><span class="msym">fact_check</span>Testing guide</a>
+            <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/CLI.md" target="_blank" rel="noopener"><span class="msym">terminal</span>CLI reference</a>
+        </div>
+
+    </aside>
+    <div class="md-scrim" id="scrim"></div>
+
+    <div class="md-content">
+        <main class="md-main-col">
+
+            <!-- ================= hero ================= -->
+            <section class="md-hero">
+                <span class="md-hero-kicker"><span class="msym">verified</span>Version 3.7.0 — safe calls, rest params, native TLS, 64-bit ints &amp; a ~10x faster evaluator</span>
+                <h1>One language.<br><span class="accent">Full-stack development.</span></h1>
+                <p class="lead">Mozhi is a fast, safe, modern scripting language with a native HTTP server,
+                HTML templates, JSON, a filesystem sandbox and SQLite — all inside the interpreter runtime.
+                No PHP, no Python bridge, no child processes.</p>
+                <div class="md-hero-actions">
+                    <a href="install.html" class="md-btn md-btn-filled"><span class="msym">download</span>Install Mozhi</a>
+                    <a href="quickstart.html" class="md-btn md-btn-tonal"><span class="msym">rocket_launch</span>Quick start</a>
+                    <a href="examples.html" class="md-btn md-btn-outlined"><span class="msym">code_blocks</span>Browse examples</a>
+                </div>
+                <div class="md-hero-meta">
+                    <span class="md-chip-static"><span class="msym">inventory_2</span>npm: one-command install</span>
+                    <span class="md-chip-static green"><span class="msym">verified_user</span>ASan + UBSan tested</span>
+                </div>
+            </section>
+
+            <!-- ================= code sample ================= -->
+            <div class="md-code" id="heroCode">
+                <div class="md-code-head">
+                    <span class="md-code-lang">mozhi</span>
+                    <span class="md-code-title">a complete web app — native server, no dependencies</span>
+                    <span class="md-spacer"></span>
+                    <button class="md-iconbtn md-copy" aria-label="Copy code"><span class="msym">content_copy</span></button>
+                </div>
+                <pre>import web
+import json
+
+let app = web.create({ log: true })
+
+app.get("/", fn(req, res) {
+    return res.html("&lt;h1&gt;Hello from Mozhi&lt;/h1&gt;")
+})
+
+app.post("/api/calculate", fn(req, res) {
+    let data = req.json()
+    if data.a == null or data.b == null {
+        res.status(422)
+        return res.json({ error: "a and b are required" })
+    }
+    return res.json({ result: data.a + data.b })
+})
+
+app.listen("127.0.0.1", 8080)</pre>
+            </div>
+
+            <!-- ================= diagnostics & tooling (v3.2) ================= -->
+            <h2 id="v37">v3.7 — the runtime stability release</h2>
+            <div class="md-card-grid">
+                <div class="md-card">
+                    <span class="msym">shield</span>
+                    <h3>Crash-proof calls</h3>
+                    <p>Wrong argument counts are a structured <a href="errors/RUNTIME010.html">RUNTIME010</a>
+                    diagnostic — previously an out-of-bounds read. Plus default values
+                    (<code>greeting = "Hello"</code>) and variadic <code>...rest</code> parameters.</p>
+                    <a href="v37.html#arity">Function parameters</a>
+                </div>
+                <div class="md-card">
+                    <span class="msym">link</span>
+                    <h3>Null-safe navigation</h3>
+                    <p><code>config?.provider?.model ?? "default-model"</code> — lazy right-hand
+                    side, <code>false</code>/<code>0</code>/<code>""</code> are never treated as null.</p>
+                    <a href="v37.html#safe-nav">Semantics &amp; tests</a>
+                </div>
+                <div class="md-card">
+                    <span class="msym">language</span>
+                    <h3>Recoverable HTTP + native TLS</h3>
+                    <p><code>http.request</code> returns <code>{ ok, status, error, body, headers }</code> —
+                    refused connections and timeouts are values, not crashes. Native OpenSSL TLS with
+                    certificate verification on TLS-enabled builds.</p>
+                    <a href="v37.html#http">Result schema</a>
+                </div>
+                <div class="md-card">
+                    <span class="msym">speed</span>
+                    <h3>~8.6x faster hot loops</h3>
+                    <p>The 1M-iteration float loop went from 1056 ms to ~122 ms; exact 64-bit
+                    integers (<code>1+...+1000000 = 500000500000</code>). Faster than Python 3.12
+                    on 7 of 10 benchmarks.</p>
+                    <a href="v37.html#perf">Benchmark table</a>
+                </div>
+            </div>
+
+            <h2>Errors that teach you the language</h2>
+            <p>v3.3 adds a package manager: <code>mz install</code> pulls verified libraries from
+            tagged Git releases, and unresolved imports tell you exactly how to install what is
+            missing. On top of that, v3.2's central diagnostics engine gives every failure a stable
+            error code, the exact source span, a suggested fix and a link to its documentation page —
+            and, when you want it, a free AI explanation. Install once with
+            <code>npm install -g @crossberryweb/mozhi</code> and get two commands:
+            <code>mozhi</code> and <code>mz</code>.</p>
+            <div class="md-grid md-grid-2">
+                <div class="md-card">
+                    <div class="md-card-icon"><span class="msym">packages</span></div>
+                    <h3>Packages — <code>mz install</code></h3>
+                    <p>Install libraries from the version-controlled registry, from any Git repo's
+                    tagged releases, or from a local zip: <code>mz install strings</code>. Packages
+                    are structure-verified before they land and import like native modules.
+                    Scaffold your own with <code>mz pkg new</code> — pushing a <code>v*</code> tag
+                    auto-releases <code>&lt;name&gt;.mz.pkg.zip</code>. <a href="packages.html">Package guide</a>.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon sec"><span class="msym">error</span></div>
+                    <h3>Precise error diagnostics</h3>
+                    <p>Stable codes (<code>LEX001</code>, <code>PARSE002</code>, <code>NAME001</code>&hellip;),
+                    a caret span under the exact token, matched-delimiter hints and suggested fixes.
+                    The full reference lives in the
+                    <a href="errors/index.html">error documentation</a> — one page per code.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon green"><span class="msym">psychology</span></div>
+                    <h3>Free AI Diagnosis</h3>
+                    <p>An anonymous, keyless service explains what went wrong — no API key, no account,
+                    no payment. Automatic in interactive terminals, opt-in for scripts with
+                    <code>--ai</code>, disable with <code>--no-ai</code> or <code>MOZHI_NO_AI=1</code>.
+                    If the service is unreachable, the local diagnosis and exit code are unaffected.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon"><span class="msym">data_object</span></div>
+                    <h3>Machine-readable output</h3>
+                    <p><code>mozhi --json run app.mz</code> emits the <code>mozhi.diagnostics.v1</code>
+                    schema to stderr — codes, spans, reasons, fixes and documentation URLs — ready
+                    for editors, CI pipelines and tooling.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon amber"><span class="msym">terminal</span></div>
+                    <h3>One install, two commands</h3>
+                    <p><code>npm install -g @crossberryweb/mozhi</code> requires Node.js &ge; 22 and
+                    bundles fully static Linux binaries — glibc distros, Alpine and Termux/Noxs.
+                    <code>mozhi</code> and <code>mz</code> always behave identically: same version,
+                    same flags, same exit codes.</p>
+                </div>
+            </div>
+
+            <!-- ================= features ================= -->
+            <h2>Native modules, zero bridges</h2>
+            <p>Every capability below ships inside the interpreter itself — the same process, the same
+            runtime, no glue code and no external interpreters.</p>
+            <div class="md-grid md-grid-3">
+                <div class="md-card">
+                    <div class="md-card-icon"><span class="msym">language</span></div>
+                    <h3>HTTP server</h3>
+                    <p>Routing with path parameters, middleware chains, static files, cookies, custom
+                    404/500 handlers, request limits and graceful shutdown.</p>
+                    <a class="md-card-link" href="examples.html">web_hello.mz<span class="msym">arrow_forward</span></a>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon tert"><span class="msym">data_object</span></div>
+                    <h3>Strict JSON</h3>
+                    <p>RFC 8259 parser with position-tagged errors, depth limits and surrogate-pair
+                    support. Stringify anything, validate before parsing.</p>
+                    <a class="md-card-link" href="examples.html">json_showcase.mz<span class="msym">arrow_forward</span></a>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon sec"><span class="msym">database</span></div>
+                    <h3>SQLite</h3>
+                    <p>Prepared statements only, tracked migrations, explicit transactions. User input
+                    can never become SQL.</p>
+                    <a class="md-card-link" href="examples.html">db_notes.mz<span class="msym">arrow_forward</span></a>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon amber"><span class="msym">folder_open</span></div>
+                    <h3>Sandboxed filesystem</h3>
+                    <p>Every path resolves against the sandbox root. <code>..</code> rejected, symlink
+                    escapes verified with <code>realpath()</code>, recursion is opt-in.</p>
+                    <a class="md-card-link" href="examples.html">fs_notebook.mz<span class="msym">arrow_forward</span></a>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon"><span class="msym">auto_awesome</span></div>
+                    <h3>HTML templates</h3>
+                    <p><code>{{ expr }}</code> interpolation with automatic escaping, <code>{% if %}</code>
+                    and <code>{% for %}</code>, includes, inheritance and filters.</p>
+                    <a class="md-card-link" href="examples.html">templates_hello.mz<span class="msym">arrow_forward</span></a>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon green"><span class="msym">functions</span></div>
+                    <h3>Math module</h3>
+                    <p>Constants, trigonometry, logs, reductions and seeded randomness. Domain errors
+                    raise real errors — never silent NaN.</p>
+                    <a class="md-card-link" href="examples.html">math_showcase.mz<span class="msym">arrow_forward</span></a>
+                </div>
+            </div>
+
+            <!-- ================= why ================= -->
+            <h2>Why Mozhi</h2>
+            <div class="md-grid md-grid-2">
+                <div class="md-card">
+                    <div class="md-card-icon"><span class="msym">speed</span></div>
+                    <h3>One language, flexible execution</h3>
+                    <p>Write Mozhi programs with one consistent syntax and standard library across supported execution modes.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon sec"><span class="msym">shield</span></div>
+                    <h3>Security by default</h3>
+                    <p>The v3.1 hardening pass bounds and time-limits HTTP headers, validates every
+                    filesystem path through its nearest real ancestor, and ships with an adversarial
+                    regression suite plus sanitizer CI.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon tert"><span class="msym">terminal</span></div>
+                    <h3>Real toolchain</h3>
+                    <p><code>mozhi run</code>, <code>dev</code> with auto-reload, <code>serve</code>,
+                    <code>test</code>, <code>fmt</code>, <code>lint</code> and <code>build</code> — plus
+                    <code>mozhi.toml</code> project configuration. Every command works identically with
+                    the short alias <code>mz</code>.</p>
+                </div>
+                <div class="md-card">
+                    <div class="md-card-icon green"><span class="msym">inventory_2</span></div>
+                    <h3>Standard library in itself</h3>
+                    <p>String, collection, crypto, regex and HTTP utility modules are written in Mozhi
+                    and installed with <code>mozhi pkg</code> — read them to learn the language.</p>
+                </div>
+            </div>
+
+            <!-- ================= CTA ================= -->
+            <div class="md-callout tip" style="margin-top:34px">
+                <span class="msym">verified</span>
+                <p><strong>Every example on this site is executed against the v3.2 interpreter before it
+                ships.</strong> The snippets you see run exactly as printed — start with the
+                <a href="examples.html" style="color:inherit;font-weight:600">examples gallery</a>.</p>
+            </div>
+
+            <div class="md-footer">
+                <span>Mozhi — one language, full-stack development.</span>
+                <span class="md-spacer"></span>
+                <a href="https://github.com/crossberry-in" target="_blank" rel="noopener"><span class="msym">github</span>GitHub</a>
+                <a href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener"><span class="msym">code</span>mozhi</a>
+                <a href="https://github.com/crossberry-in/mozhi-doc" target="_blank" rel="noopener"><span class="msym">description</span>mozhi-doc</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="md3.js"></script>
+</body>
+</html>

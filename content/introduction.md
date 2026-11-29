@@ -13,6 +13,8 @@ Mozhi (மொழி) means “language” in Tamil. It's a space for curious min
 
 These docs help you find your way around the language, understand the current toolchain, and build a strong foundation before going further.
 
+Looking for the existing guides, packages, or error codes? The [full documentation library](/docs/) includes every Markdown and HTML page from the saved repository, with release-specific context and unchanged source downloads.
+
 ## Your first program
 
 A little code goes a long way. Save the following as `hello.mz`:

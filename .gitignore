@@ -13,3 +13,6 @@ playwright-report/
 test-results/
 
 .cache/
+
+.venv/
+public/docs-search.json

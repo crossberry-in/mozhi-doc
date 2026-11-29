@@ -1,4 +1,7 @@
-import Link from 'next/link';
-import { getDocs, sections } from '../../lib/docs.mjs';
-export const metadata = { title: 'All documentation' };
-export default function Docs() { const docs = getDocs(); return <article className="doc-article"><div className="article-title"><span className="eyebrow">FIND YOUR NEXT STEP</span><h1>Documentation<span className="title-period">.</span></h1><p className="article-description">Everything you need to find your way around Mozhi.</p></div><div className="markdown">{sections.map(section => <section key={section}><h2>{section}</h2><div className="start-cards">{docs.filter(d => d.section === section).map(d => <Link className="start-card" key={d.slug} href={d.href}><h3>{d.title} ↗</h3><p>{d.description}</p></Link>)}</div></section>)}</div></article>; }
+import { getNavigation, sections } from '../../lib/docs.mjs';
+import LibraryIndex from '../../components/library-index';
+export const metadata = { title: 'Full documentation library', description: 'All Mozhi guides, language references, package documentation, examples, and historical error references.' };
+export default function Docs() {
+  const docs = getNavigation();
+  return <article className="doc-article library-page"><div className="article-title"><span className="eyebrow">THE COMPLETE DOCUMENTATION</span><h1>Documentation library<span className="title-period">.</span></h1><p className="article-description">Every guide. Every reference. All in one place.</p><div className="library-stats"><span><strong>{docs.length}</strong> searchable pages</span><span><strong>{docs.filter(d => d.imported).length}</strong> restored documents</span><span><strong>{sections.length}</strong> categories</span></div></div><div className="markdown"><p>The full documentation from the saved repository is preserved below, alongside the new getting-started guides. Historical pages retain their original release context and are clearly labeled; they do not establish native 3.11.0 support.</p><LibraryIndex docs={docs} sections={sections} /><p>Unchanged originals, supporting source files, and images are available through each imported page. <a href="/reference/migration-manifest.json">View the complete migration manifest and checksums</a>.</p></div></article>;
+}

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start — Mozhi</title>
+    <meta name="description" content="Write and run your first Mozhi programs in minutes.">
+    <meta name="color-scheme" content="light dark">
+    <meta name="google-site-verification" content="JNO-V5ppCc6ne0IM7bPS9bfRnWuQ8LtmBHulqcz9FkE" />
+    <script>
+(function(){try{var t=localStorage.getItem('md3-theme');document.documentElement.setAttribute('data-theme',t||'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+    <link rel="stylesheet" href="md3.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23415F91'/><stop offset='1' stop-color='%23705575'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='71' font-size='58' font-weight='bold' fill='white' text-anchor='middle' font-family='sans-serif'>M</text></svg>">
+    
+</head>
+<body>
+    <header class="md-appbar" id="appbar">
+        <button class="md-iconbtn md-menu-btn" id="menuToggle" aria-label="Open navigation menu">
+            <span class="msym">menu</span>
+        </button>
+        <a href="index.html" class="md-brand">
+            <span class="md-brand-badge">M</span>
+            Mozhi
+        </a>
+        <span class="md-version-chip">v3.7.0</span>
+        <span class="md-appbar-spacer"></span>
+        <a class="md-iconbtn" href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener" aria-label="GitHub repository">
+            <span class="msym">code</span>
+        </a>
+        <button class="md-iconbtn" id="themeToggle" aria-label="Toggle dark theme">
+            <span class="msym">dark_mode</span>
+        </button>
+    </header>
+
+    <aside class="md-drawer" id="drawer">
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Getting started</div>
+        <a href="index.html"><span class="msym">home</span>Overview</a>
+        <a href="install.html"><span class="msym">download</span>Installation</a>
+        <a href="quickstart.html" class="active"><span class="msym">rocket_launch</span>Quick start</a>
+        <a href="examples.html"><span class="msym">code_blocks</span>Examples</a>
+        <a href="packages.html"><span class="msym">packages</span>Packages</a>
+        <a href="v37.html"><span class="msym">auto_awesome</span>What's new in v3.7</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Language</div>
+            <a href="errors/index.html"><span class="msym">error</span>Error reference</a>
+        <a href="spec.html"><span class="msym">menu_book</span>Specification</a>
+        <a href="libs.html"><span class="msym">inventory_2</span>Standard library</a>
+        <a href="benchmark.html"><span class="msym">speed</span>Benchmarks</a>
+        <a href="roadmap.html"><span class="msym">map</span>Roadmap</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Guides</div>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/WEB_GUIDE.md" target="_blank" rel="noopener"><span class="msym">language</span>Web guide</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/TESTING.md" target="_blank" rel="noopener"><span class="msym">fact_check</span>Testing guide</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/docs/CLI.md" target="_blank" rel="noopener"><span class="msym">terminal</span>CLI reference</a>
+    </div>
+    <div class="md-drawer-section">
+        <div class="md-drawer-heading">Project</div>
+        <a href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener"><span class="msym">deployed_code</span>Source code</a>
+        <a href="https://github.com/crossberry-in/mozhi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="msym">history</span>Changelog</a>
+    </div>
+</aside>
+    <div class="md-scrim" id="scrim"></div>
+
+    <div class="md-content">
+        <main class="md-main-col">
+<main class="main">
+            <h1>Quick Start</h1>
+            <p>Get started with Mozhi in 5 minutes. This guide assumes you've already <a href="install.html">installed</a> the Mozhi toolchain.</p>
+
+            <h2>Your First Program</h2>
+            <p>Create a file called <code>hello.mz</code>:</p>
+            <pre><code class="code-mozhi"><span class="comment"># hello.mz</span>
+<span class="function">echo</span>(<span class="string">"Hello, World!"</span>)</code></pre>
+
+            <p>Run it:</p>
+            <pre><code>$ mozhi run hello.mz
+Hello, World!</code></pre>
+
+            <h2>Variables and Types</h2>
+            <pre><code class="code-mozhi"><span class="comment"># Variables are declared by assignment</span>
+name = <span class="string">"Mozhi"</span>
+age = <span class="number">20</span>
+price = <span class="number">99.99</span>
+active = <span class="keyword">true</span>
+
+<span class="comment"># Constants use the const keyword</span>
+<span class="keyword">const</span> PI = <span class="number">3.14159</span>
+
+<span class="comment"># Explicit type annotations (optional)</span>
+count: <span class="keyword">int</span> = <span class="number">0</span>
+label: string = <span class="string">"default"</span>
+
+<span class="function">echo</span>(name, <span class="string">" is "</span>, age, <span class="string">" years old"</span>)</code></pre>
+
+            <h2>Functions</h2>
+            <pre><code class="code-mozhi"><span class="comment"># Named function</span>
+<span class="keyword">fn</span> <span class="function">add</span>(a, b) {
+    <span class="keyword">return</span> a <span class="operator">+</span> b
+}
+
+<span class="comment"># Function with type annotations</span>
+<span class="keyword">fn</span> <span class="function">greet</span>(name: string) <span class="operator">-&gt;</span> string {
+    <span class="keyword">return</span> <span class="string">"Hello, "</span> <span class="operator">+</span> name
+}
+
+<span class="comment"># Anonymous function (lambda)</span>
+double = <span class="keyword">fn</span>(x) { <span class="keyword">return</span> x <span class="operator">*</span> <span class="number">2</span> }
+
+<span class="function">echo</span>(<span class="function">add</span>(<span class="number">3</span>, <span class="number">4</span>))        <span class="comment"># 7</span>
+<span class="function">echo</span>(<span class="function">greet</span>(<span class="string">"Alice"</span>))    <span class="comment"># Hello, Alice</span>
+<span class="function">echo</span>(<span class="function">double</span>(<span class="number">5</span>))        <span class="comment"># 10</span></code></pre>
+
+            <h2>Control Flow</h2>
+            <pre><code class="code-mozhi"><span class="comment"># If / else</span>
+<span class="keyword">if</span> age &gt;= <span class="number">18</span> {
+    <span class="function">echo</span>(<span class="string">"Adult"</span>)
+} <span class="keyword">else</span> {
+    <span class="function">echo</span>(<span class="string">"Minor"</span>)
+}
+
+<span class="comment"># While loop</span>
+i = <span class="number">0</span>
+<span class="keyword">while</span> i &lt; <span class="number">5</span> {
+    <span class="function">echo</span>(<span class="string">"i = "</span>, i)
+    i <span class="operator">+=</span> <span class="number">1</span>
+}
+
+<span class="comment"># For loop (C-style)</span>
+<span class="keyword">for</span> j = <span class="number">0</span>; j &lt; <span class="number">3</span>; j <span class="operator">+=</span> <span class="number">1</span> {
+    <span class="function">echo</span>(<span class="string">"j = "</span>, j)
+}
+
+<span class="comment"># For-in loop</span>
+fruits = [<span class="string">"apple"</span>, <span class="string">"banana"</span>, <span class="string">"cherry"</span>]
+<span class="keyword">for</span> fruit <span class="keyword">in</span> fruits {
+    <span class="function">echo</span>(fruit)
+}
+
+<span class="comment"># Match (pattern matching)</span>
+x = <span class="number">2</span>
+<span class="keyword">match</span> x {
+    <span class="number">1</span> =&gt; <span class="function">echo</span>(<span class="string">"One"</span>)
+    <span class="number">2</span> =&gt; <span class="function">echo</span>(<span class="string">"Two"</span>)
+    <span class="number">3</span> =&gt; <span class="function">echo</span>(<span class="string">"Three"</span>)
+    _ =&gt; <span class="function">echo</span>(<span class="string">"Other"</span>)
+}</code></pre>
+
+            <h2>Structs and Traits</h2>
+            <pre><code class="code-mozhi"><span class="comment"># Define a struct</span>
+<span class="keyword">struct</span> User {
+    name: string
+    age: int
+}
+
+<span class="comment"># Define a trait</span>
+<span class="keyword">trait</span> Greetable {
+    <span class="keyword">fn</span> <span class="function">greet</span>()
+}
+
+<span class="comment"># Implement the trait for User</span>
+<span class="keyword">impl</span> Greetable <span class="keyword">for</span> User {
+    <span class="keyword">fn</span> <span class="function">greet</span>() {
+        <span class="function">echo</span>(<span class="string">"Hi, I'm "</span>, name)
+    }
+}
+
+<span class="comment"># Create an instance</span>
+user = User { name: <span class="string">"Alice"</span>, age: <span class="number">30</span> }
+user.<span class="function">greet</span>()  <span class="comment"># Hi, I'm Alice</span></code></pre>
+
+            <h2>Arrays and Strings</h2>
+            <pre><code class="code-mozhi"><span class="comment"># Arrays</span>
+nums = [<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>]
+<span class="function">echo</span>(<span class="function">len</span>(nums))     <span class="comment"># 5</span>
+<span class="function">echo</span>(nums[<span class="number">0</span>])        <span class="comment"># 1</span>
+nums.<span class="function">push</span>(<span class="number">6</span>)         <span class="comment"># add element</span>
+last = nums.<span class="function">pop</span>()      <span class="comment"># remove and return last</span>
+
+<span class="comment"># Strings</span>
+name = <span class="string">"Mozhi"</span>
+greeting = <span class="string">"Hello, "</span> <span class="operator">+</span> name
+<span class="function">echo</span>(<span class="function">len</span>(name))      <span class="comment"># 4</span></code></pre>
+
+            <h2>Error Handling</h2>
+            <pre><code class="code-mozhi"><span class="keyword">fn</span> <span class="function">divide</span>(a, b) {
+    <span class="keyword">if</span> b == <span class="number">0</span> {
+        <span class="keyword">throw</span> Error { message: <span class="string">"Division by zero"</span> }
+    }
+    <span class="keyword">return</span> a / b
+}
+
+<span class="keyword">try</span> {
+    result = <span class="function">divide</span>(<span class="number">10</span>, <span class="number">0</span>)
+} <span class="keyword">catch</span> err {
+    <span class="function">echo</span>(<span class="string">"Error: "</span>, err.message)
+}</code></pre>
+
+            <h2>Imports &amp; Libraries (v2.3+)</h2>
+            <pre><code class="code-mozhi"><span class="comment"># Three import styles:</span>
+<span class="keyword">import</span> html                        <span class="comment"># wildcard (func() directly)</span>
+<span class="keyword">import</span> http <span class="keyword">from</span> <span class="string">"mozhi-http"</span>      <span class="comment"># namespace (http.func())</span>
+<span class="keyword">import</span> my <span class="keyword">from</span> <span class="string">"mylib.mz"</span>          <span class="comment"># file path (my.func())</span>
+
+<span class="comment"># Libraries auto-download from GitHub on first use!</span>
+page = html_page(<span class="string">"My Site"</span>, html_h1(<span class="string">"Hello!"</span>))
+<span class="function">echo</span>(page)</code></pre>
+
+            <h2>File I/O &amp; Shell (v2.4+)</h2>
+            <pre><code class="code-mozhi"><span class="comment"># File operations</span>
+<span class="function">write_file</span>(<span class="string">"data.txt"</span>, <span class="string">"Hello!"</span>)
+content = <span class="function">read_file</span>(<span class="string">"data.txt"</span>)
+<span class="function">echo</span>(content)
+
+<span class="comment"># Run shell commands</span>
+output = <span class="function">run</span>(<span class="string">"ls -la"</span>)
+<span class="function">echo</span>(output)
+
+<span class="comment"># Run other language files</span>
+<span class="function">echo</span>(<span class="function">run_c</span>(<span class="string">"program.c"</span>))      <span class="comment"># compile & run C</span>
+<span class="function">echo</span>(<span class="function">run_py</span>(<span class="string">"script.py"</span>))     <span class="comment"># run Python</span>
+<span class="function">echo</span>(<span class="function">run_sh</span>(<span class="string">"script.sh"</span>))     <span class="comment"># run shell script</span></code></pre>
+
+            <h2>HTTP Server (v2.4+)</h2>
+            <pre><code class="code-mozhi"><span class="keyword">import</span> http <span class="keyword">from</span> <span class="string">"mozhi-http"</span>
+
+<span class="keyword">fn</span> <span class="function">handler</span>(method, path) {
+    <span class="comment"># Serve static files from public/ directory</span>
+    <span class="keyword">return</span> http.http_serve_static(path, <span class="string">"public"</span>)
+}
+
+server = http.http_start(<span class="number">8080</span>)
+http.http_serve_loop(server, handler)</code></pre>
+
+            <h2>REPL</h2>
+            <p>Start the interactive REPL:</p>
+            <pre><code>$ mozhi
+Mozhi REPL
+Version 2.0
+
+&gt; x = 10
+&gt; echo(x)
+10
+&gt; fn double(n) { return n * 2 }
+&gt; double(5)
+10
+&gt; exit</code></pre>
+
+            <h2>Next Steps</h2>
+            <ul>
+                <li>Read the full <a href="spec.html">Language Specification</a></li>
+                <li>Explore <a href="https://github.com/crossberry-in/mozhi-doc/tree/main/examples">example programs</a></li>
+                <li>Learn about the <a href="spec.html#15-package-manager">Package Manager</a></li>
+                <li>Join the community on <a href="https://github.com/crossberry-in/mozhi-doc/issues">GitHub Issues</a></li>
+            </ul>
+
+            <div class="footer">
+                <p>Copyright &copy; 2026 crossberry-in.</p>
+                <p><a href="https://github.com/crossberry-in/mozhi-doc">View on GitHub</a></p>
+            </div>
+        </main>
+            <div class="md-footer">
+                <span>Mozhi — one language, full-stack development.</span>
+                <span class="md-spacer"></span>
+                <a href="https://github.com/crossberry-in" target="_blank" rel="noopener"><span class="msym">github</span>GitHub</a><a href="https://github.com/crossberry-in/mozhi" target="_blank" rel="noopener"><span class="msym">code</span>mozhi</a><a href="https://github.com/crossberry-in/mozhi-doc" target="_blank" rel="noopener"><span class="msym">description</span>mozhi-doc</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="md3.js"></script>
+</body>
+</html>

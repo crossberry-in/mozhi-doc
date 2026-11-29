@@ -5,14 +5,23 @@ import { ArrowRight, ArrowLeft, ArrowUpRight, BookOpen, Download, Zap, Code2, Te
 import CodeBlock from './code-block';
 import PageActions from './page-actions';
 import Feedback from './feedback';
-import { headingId } from '../lib/docs.mjs';
+import GithubSlugger from 'github-slugger';
 
 function plainText(node) { if (typeof node === 'string' || typeof node === 'number') return String(node); if (Array.isArray(node)) return node.map(plainText).join(''); return node?.props ? plainText(node.props.children) : ''; }
-function Markdown({ content }) { return <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
-  h2: ({ children }) => <h2 id={headingId(plainText(children))}><a href={`#${headingId(plainText(children))}`}>{children}<span className="heading-hash">#</span></a></h2>,
+function Markdown({ content, aliases = {} }) {
+  const slugger = new GithubSlugger();
+  function heading(level, { children }) {
+    const id = slugger.slug(plainText(children));
+    const Tag = `h${Math.max(2, level)}`;
+    return <Tag id={id}>{aliases[id]?.map(alias => <span className="anchor-alias" id={alias} key={alias} />)}{level <= 2 ? <a href={`#${id}`}>{children}<span className="heading-hash">#</span></a> : children}</Tag>;
+  }
+  return <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
+  h1: props => heading(1, props), h2: props => heading(2, props),
+  h3: props => heading(3, props), h4: props => heading(4, props),
+  h5: props => heading(5, props), h6: props => heading(6, props),
   pre: ({ children }) => <>{children}</>,
   code: ({ className, children, node }) => className || node?.position?.start.line !== node?.position?.end.line ? <CodeBlock className={className}>{children}</CodeBlock> : <code>{children}</code>,
-  a: ({ href, children }) => href?.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
+  a: ({ href, children }) => (href === '/' || href?.startsWith('/docs/')) ? <Link href={href}>{children}</Link> : <a href={href} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
   table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
 }}>{content}</ReactMarkdown>; }
 
@@ -30,7 +39,8 @@ export default function DocArticle({ doc, previous, next }) {
   return <article className="doc-article">
     <div className="article-topline"><div className="breadcrumb"><span>{doc.section}</span><span className="breadcrumb-slash">/</span><span>{doc.title}</span></div><PageActions title={doc.title} content={`# ${doc.title}\n\n${doc.content}`} /></div>
     <div className="article-title"><span className="eyebrow">THE MOZHI DOCUMENTATION</span><h1>{doc.title}<span className="title-period">.</span></h1><p className="article-description">{doc.description}</p></div>
-    <div className="markdown">{doc.slug === 'introduction' ? <Introduction doc={doc} /> : <Markdown content={doc.content} />}</div>
+    {doc.imported && <div className={`source-banner ${doc.scope === 'native-3.11' ? 'native-source' : ''}`}><Info size={18} /><div><strong>{doc.scope === 'native-3.11' ? 'Recorded native 3.11.0 documentation' : 'Historical documentation · release-specific'}</strong><p>{doc.scope === 'native-3.11' ? 'Full roadmap text from the saved snapshot. Plans are not implemented features.' : 'Preserved from the previous documentation. Syntax, commands, versions, URLs, and runtime features may be outdated; they are not promises of native 3.11.0 support.'}</p><a href={`/reference/${doc.sourcePath}`} download>Download the unchanged original <ArrowUpRight size={12} /></a><span className="source-filename">{doc.sourcePath}</span></div></div>}
+    <div className="markdown">{doc.slug === 'introduction' ? <Introduction doc={doc} /> : <Markdown content={doc.content} aliases={doc.aliases} />}</div>
     <Feedback slug={doc.slug} />
     <nav className="page-pagination" aria-label="Adjacent documentation pages">{previous ? <Link href={previous.href} className="pager previous"><span><ArrowLeft size={13} />Previous</span><strong>{previous.title}</strong></Link> : <div />}{next && <Link href={next.href} className="pager next"><span>Up next<ArrowRight size={13} /></span><strong>{next.title}</strong></Link>}</nav>
   </article>;

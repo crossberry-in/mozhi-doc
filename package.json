@@ -2,19 +2,26 @@
   "name": "mozhi-docs",
   "version": "1.0.0",
   "private": true,
-  "description": "The Mozhi documentation site — a Docus-inspired Next.js application.",
+  "description": "The Mozhi documentation site \u2014 a Docus-inspired Next.js application.",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "prebuild": "node scripts/build-search.mjs",
+    "predev": "node scripts/build-search.mjs",
+    "check:export": "node scripts/check-export.mjs"
   },
   "dependencies": {
+    "github-slugger": "2.0.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^0.468.0",
+    "mdast-util-to-string": "4.0.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
   }
 }
