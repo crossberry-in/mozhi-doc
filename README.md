@@ -181,6 +181,10 @@ selection, local installation, and import behavior.
 
 ## Native Build
 
+> **Experimental 3.11.0 CLI:** For the current native `.mzx` workflow, build and run with `mz build program.mz -o program.mzx` and `mz run program.mzx`. For stdin builds, use `mz build - -o program.mzx < program.mz`. A host-native standalone executable, when produced by the selected build target, can be launched with `./program`; do not run an `.mzx` container as `./program`.
+
+See the [Native Build Guide](docs/BUILD.md#mozhi-3110-experimental-native-cli-build-and-run) for the exact commands, stdin examples, and distinction between MZX files and standalone executables.
+
 Mozhi projects can select a build mode and output path in `mozhi.toml`:
 
 ```toml
