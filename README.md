@@ -6,7 +6,7 @@
 
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg)](LICENSE)
 [![Platform: Linux](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Termux-blue.svg)](#supported-platforms)
-[![Version: v3.1.1](https://img.shields.io/badge/Version-v3.1.1-green.svg)](https://github.com/crossberry-in/mozhi-doc/releases)
+[![Version: v3.11.0](https://img.shields.io/badge/Version-v3.11.0-green.svg)](https://github.com/crossberry-in/mozhi-doc/releases)
 
 </div>
 
@@ -14,11 +14,16 @@
 
 ## Overview
 
+> **Native 3.11.0 status:** The experimental native toolchain currently has a deliberately limited scalar feature set plus stdin source execution. Legacy interpreter features described elsewhere in this README are not automatically supported by the native 3.11.0 pipeline. See the [3.11.0 roadmap](docs/ROADMAP.md) for verified scope and planned work.
+
 **Mozhi** is a lightweight, beginner-friendly scripting language with its own unique syntax. It is designed for learning, rapid prototyping, automation, and building applications. Mozhi supports variables, constants, functions, closures, classes, arrays, and a rich set of built-in functions.
 
 > **New in v3.0:** Mozhi is now a **full-stack language**. The interpreter ships a native HTTP server, HTML template engine, JSON stack, sandboxed filesystem module, and SQLite database — server-side web development in pure Mozhi with zero external runtimes. See the [Web Server Guide](docs/WEB_GUIDE.md).
 
 ## Documentation
+
+- **[Mozhi 3.11.0 Roadmap](docs/ROADMAP.md)** — verified native baseline, current limitations, and phased future plan
+- **[Detailed 3.11.0 Future Plan](docs/FUTURE_3_11.md)** — language/runtime architecture, security, MZX, libraries, testing, and acceptance criteria
 
 - **[Installation Guide](INSTALL.md)** — How to install Mozhi on your system
 - **[Usage Guide](USAGE.md)** — How to use the Mozhi interpreter (REPL, files, examples)
