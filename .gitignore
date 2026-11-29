@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.netlify/
+.repo-backup/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+
+.cache/
