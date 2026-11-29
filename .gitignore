@@ -1,17 +1,15 @@
-# Binary release assets — distributed via GitHub Releases, not committed
-mozhi-linux-*
-mozhi-alpine-*
-mozhi-macos-*
-mozhi-windows-*
-
-# Compressed archives
-*.tar.gz
-*.zip
-*.tgz
-
-# OS / IDE
+node_modules/
+.next/
+out/
+.netlify/
+.repo-backup/
+.env
+.env.*
+!.env.example
+*.log
 .DS_Store
-*.swp
-*.swo
-.vscode/
-.idea/
+coverage/
+playwright-report/
+test-results/
+
+.cache/

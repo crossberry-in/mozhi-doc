@@ -1,48 +1,19 @@
-# mz-docs — Netlify configuration for the Next.js docs site in site/.
-# The GitHub Pages static site at the repo root is untouched; Netlify builds
-# only the site/ directory.
 [build]
-  base = "site"
-  command = "npm run sync && npx next build"
+  command = "npm run build"
   publish = "out"
 
 [build.environment]
-  NODE_VERSION = "20"
-
-# Serverless functions live in site/netlify/functions. Secrets (NXDB_ID,
-# NXDB_PASSWORD) go ONLY into Netlify environment variables — never into git.
-
-[[redirects]]
-  from = "/api/docs"
-  to = "/.netlify/functions/docs-api"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/releases"
-  to = "/.netlify/functions/releases-api"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/dist/*"
-  to = "/.netlify/functions/dist-proxy"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/api/registry"
-  to = "/.netlify/functions/registry-api"
-  status = 200
-  force = true
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
 
 [[headers]]
-  for = "/install.sh"
+  for = "/*"
   [headers.values]
-    Content-Type = "text/x-shellscript; charset=utf-8"
-    Cache-Control = "public, max-age=300"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
 
 [[headers]]
-  for = "/dist/*"
+  for = "/_next/static/*"
   [headers.values]
-    Cache-Control = "public, max-age=86400"
+    Cache-Control = "public, max-age=31536000, immutable"

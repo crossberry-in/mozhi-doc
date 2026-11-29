@@ -1,3 +1,0 @@
-s = ""
-for i = 0; i < 10000; i += 1 { s = "hello" }
-echo(len(s))
