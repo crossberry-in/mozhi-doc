@@ -4,6 +4,77 @@ Mozhi can produce a standalone native executable from a supported `.mz` program.
 
 This is a separate output mode from the normal interpreter and the `mozhi-fast` optimized execution mode.
 
+## Mozhi 3.11.0 experimental native CLI: build and run
+
+> This section documents the experimental **3.11.0 native toolchain**. It is separate from the legacy native build workflow described later in this guide. The 3.11.0 native compiler supports a limited scalar subset; do not assume every interpreter program can be compiled.
+
+### 1. Run a source file
+
+```bash
+mz run program.mz
+```
+
+### 2. Build an MZX file from a source file
+
+```bash
+mz build program.mz -o program.mzx
+```
+
+For stdin/heredoc input, the supported stdin build form is:
+
+```bash
+mz build - -o program.mzx < program.mz
+```
+
+You can also pipe source:
+
+```bash
+cat program.mz | mz build - -o program.mzx
+```
+
+### 3. Run the MZX file
+
+Use the Mozhi launcher to load and execute an MZX artifact:
+
+```bash
+mz run program.mzx
+```
+
+### 4. Build and launch a standalone executable
+
+If your build target produces a standalone executable (rather than an `.mzx` container), give it an executable output path and launch that file directly:
+
+```bash
+mz build program.mz -o program
+./program
+```
+
+The `./program` command applies only when the build actually produced a host-native executable and marked it executable. An `.mzx` file is not automatically interchangeable with a standalone host executable; use `mz run program.mzx` for the MZX run path. Do not rename an MZX container and assume it is directly executable.
+
+### 5. Stdin workflows
+
+The 3.11.0 native CLI also accepts source from standard input:
+
+```bash
+# Execute source from stdin
+mz - <<'MZ'
+echo("Hello from Mozhi")
+let value = 21
+echo(value * 2)
+MZ
+
+# Check source from stdin
+mz check - < program.mz
+
+# Build MZX from stdin
+mz build - -o program.mzx < program.mz
+```
+
+Stdin source uses strict UTF-8 validation and the shared 1 MiB source limit. The stdin path uses the native compiler/MIR/runtime pipeline; it is not a JavaScript, Python, or external-compiler fallback.
+
+**Important:** 3.11.0 is experimental. Unsupported syntax must produce a diagnostic; use only features verified by the current native toolchain. See the [3.11.0 roadmap](ROADMAP.md) and [detailed future plan](FUTURE_3_11.md).
+
+---
 ## Requirements
 
 - A working Mozhi installation that includes the native build command.
