@@ -2,8 +2,7 @@
 set -eu
 
 VERSION="3.12.0"
-TAG="v${VERSION}"
-URL="https://github.com/crossberry-in/mozhi-doc/releases/download/${TAG}/mz.zip"
+URL="https://anondrop.net/63pygqklohipwlapa5ia/mz.zip?download=true&token=a6b08b9b-8085-460e-872f-a6d5c337904a"
 TMP="$(mktemp -d)"
 
 cleanup() {
