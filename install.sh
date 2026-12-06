@@ -2,7 +2,7 @@
 set -eu
 
 VERSION="3.12.0"
-URL="https://cbjs.vercel.app/mz-ar64.zip"
+URL="https://cbjs.vercel.app/mz-arm64.zip"
 TMP="$(mktemp -d)"
 
 cleanup() {
