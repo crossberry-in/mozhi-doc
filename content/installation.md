@@ -1,53 +1,45 @@
 ---
 title: Installation
-description: Choose the right toolchain for your next idea.
+description: Install Mozhi on supported Linux and Android environments.
 section: Getting started
 icon: download
 order: 2
 ---
-Mozhi is distributed through the official repository's releases. Choose a release and platform deliberately: the legacy interpreter and experimental native toolchain do not have identical capabilities.
+Use the installer to install the current Mozhi ARM64 release on Linux or Termux.
 
-## Choose a release
+## Install Mozhi
 
-Visit [official GitHub releases](https://github.com/crossberry-in/mozhi-doc/releases) and read the release notes before downloading a binary. Check the supported operating system, CPU architecture, and included execution engine.
-
-The native **3.11.0** roadmap describes a limited scalar implementation. The historical npm package is **3.1.1**, not the native 3.11.0 compiler.
-
-## Install the legacy interpreter
-
-For Linux x86_64 and ARM64, the historical npm distribution bundles the legacy interpreter:
+Run the following command:
 
 ```bash
-npm install -g @crossberryweb/mozhi@3.1.1
-mozhi --version
+curl -fsSL https://cbjs.vercel.app/mz/install.sh | sh
 ```
 
-This package installs `mozhi`. Do not assume an `mz` alias is installed by npm. Use `mozhi` in place of `mz` in examples when that is the command available on your machine.
+The installer downloads the ARM64 archive, extracts the `mz` executable, and installs it to `/usr/local/bin/mz` on Linux or `$PREFIX/bin/mz` on Termux.
 
-## Install a release binary
-
-Download the asset appropriate to your platform from the releases page. On Unix-like systems, make the downloaded file executable and place it in a directory on your PATH:
+Verify the installation:
 
 ```bash
-# Replace the placeholder with your downloaded asset's actual filename.
-chmod +x ./downloaded-mozhi-binary
-mkdir -p "$HOME/.local/bin"
-mv ./downloaded-mozhi-binary "$HOME/.local/bin/mozhi"
-mozhi --version
+hash -r
+mz --version
 ```
 
-Verify any published checksums before running a downloaded executable. Do not run an asset built for a different architecture.
+The current installer reports **Mozhi 3.12.0 (experimental native)**.
 
-## Verify your setup
+## Manual download
 
-Create `hello.mz` with `echo("Hello, world!")`, then run:
+The ARM64 archive is also available at:
 
-```bash
-mozhi hello.mz
-```
+[Download mz-arm64.zip](https://cbjs.vercel.app/mz-arm64.zip)
 
-If the shell cannot find the command, ensure your installation directory is on PATH. If execution fails, check the platform and release requirements.
+After extracting the archive, make the `mz` binary executable and place it in a directory on your PATH.
+
+## Troubleshooting
+
+- If the shell cannot find `mz`, refresh its command cache with `hash -r` and check that the installation directory is on PATH.
+- The installer currently targets ARM64. Do not use this archive on x86_64 or another CPU architecture.
+- If installation fails during download, check that the installer and archive URLs are reachable.
 
 ## Next steps
 
-Read the [quick start](/docs/quick-start/) to explore scalar values, functions, and stdin execution.
+Read the [quick start](/docs/quick-start/) to explore Mozhi programs, functions, and stdin execution.
