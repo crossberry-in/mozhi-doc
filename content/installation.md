@@ -15,6 +15,12 @@ The official installer detects your operating system, libc (glibc or musl) and C
 curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 ```
 
+The same script is also served at the canonical raw URL, so both forms work:
+
+```bash
+curl https://raw.githubusercontent.com/crossberry-in/mozhi-doc/refs/heads/main/install.sh | sh
+```
+
 Useful flags (append after `sh -s --`):
 
 | Flag | Effect |
