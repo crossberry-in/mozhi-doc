@@ -2,7 +2,7 @@
 set -eu
 
 VERSION="3.12.0"
-URL="https://anondrop.net/63pygqklohipwlapa5ia/mz.zip?download=true&token=a6b08b9b-8085-460e-872f-a6d5c337904a"
+URL="https://cbjs.vercel.app/mz-ar64.zip"
 TMP="$(mktemp -d)"
 
 cleanup() {
