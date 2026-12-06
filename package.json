@@ -5,6 +5,9 @@
   "description": "The Mozhi documentation site — a Docus-inspired Next.js application.",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
+    "prebuild": "node scripts/sync-install-sh.mjs",
+    "presync": "node scripts/sync-install-sh.mjs",
+    "sync": "node scripts/sync-install-sh.mjs",
     "build": "next build",
     "test": "node --test tests/*.test.mjs"
   },

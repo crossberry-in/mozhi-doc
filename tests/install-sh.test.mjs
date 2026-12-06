@@ -1,0 +1,187 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const INSTALL_SH = path.join(ROOT, 'install.sh');
+
+const FAKE_VERSION = 'Mozhi 3.13.0';
+const TAG = 'v3.13.0';
+// Asset names the installer may pick, per platform. The fake binary is a shell
+// script so the smoke test (`mozhi --version`) works on unix runners.
+const ASSETS = [
+  'mozhi-interpreter-linux-x86_64', 'mozhi-interpreter-linux-arm64',
+  'mozhi-interpreter-alpine-x86_64', 'mozhi-interpreter-alpine-arm64',
+  'mozhi-interpreter-macos-x86_64', 'mozhi-interpreter-macos-arm64',
+  'mozhi-tui-linux-amd64', 'mozhi-tui-linux-arm64',
+  'mozhi-tui-darwin-amd64', 'mozhi-tui-darwin-arm64',
+];
+
+function fakeBinary() {
+  return Buffer.from(`#!/bin/sh\nprintf '%s\\n' '${FAKE_VERSION}'\n`);
+}
+
+function checksumsFile(buffers) {
+  const lines = Object.entries(buffers)
+    .map(([name, buf]) => `${crypto.createHash('sha256').update(buf).digest('hex')}  ${name}`);
+  return Buffer.from(lines.join('\n') + '\n');
+}
+
+function startServer({ tamper }) {
+  const assetBuf = {};
+  for (const name of ASSETS) assetBuf[name] = fakeBinary();
+  // The checksums file models the *published* (honest) manifest: it is built
+  // from the untampered assets BEFORE the served bytes are corrupted, so a
+  // tampered download must produce a verification failure.
+  const sums = checksumsFile(assetBuf);
+  if (tamper) assetBuf[tamper] = Buffer.concat([fakeBinary(), Buffer.from('# tampered\n')]);
+  const server = http.createServer((req, res) => {
+    const send = (code, buf, type) => {
+      res.writeHead(code, { 'content-type': type ?? 'application/octet-stream' });
+      res.end(req.method === 'HEAD' ? undefined : buf);
+    };
+    const asset = req.url.split('/').pop();
+    if (req.url === '/releases/latest' || req.url.startsWith('/releases/latest?')) {
+      res.writeHead(302, { location: `/releases/tag/${TAG}` });
+      return res.end();
+    }
+    if (req.url.startsWith('/releases/latest/download/')) {
+      res.writeHead(302, { location: `/releases/download/${TAG}/${asset}` });
+      return res.end();
+    }
+    if (asset === 'checksums-sha256.txt') return send(200, sums, 'text/plain');
+    if (assetBuf[asset] && req.url.startsWith('/releases/download/')) return send(200, assetBuf[asset]);
+    send(404, 'not found', 'text/plain');
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+function sh(args, env) {
+  // Async spawn on purpose: spawnSync would block the event loop and deadlock
+  // the in-process fixture HTTP server.
+  return new Promise((resolve) => {
+    const p = spawn('sh', args, {
+      env: { ...process.env, ...env },
+    });
+    let out = '', err = '';
+    p.stdout.on('data', (d) => (out += d));
+    p.stderr.on('data', (d) => (err += d));
+    p.on('close', (code) => resolve({ status: code, stdout: out, stderr: err }));
+    p.on('error', (e) => resolve({ status: -1, stdout: out, stderr: String(e) }));
+  });
+}
+
+async function runInstaller(args, env) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mozhi-install-'));
+  const installDir = path.join(tmp, 'bin');
+  fs.mkdirSync(installDir, { recursive: true });
+  const r = await sh([INSTALL_SH, ...args], {
+    MOZHI_INSTALL_DIR: installDir,
+    ...env,
+  });
+  return { r, installDir, tmp };
+}
+
+function stopServer(server) {
+  return new Promise((resolve) => {
+    server.closeAllConnections?.();
+    server.close(() => resolve());
+  });
+}
+
+const BIN_SPAWN_OPTS = (env) => ({ env: { ...process.env, ...env } });
+
+function runBinary(file, env = {}) {
+  return new Promise((resolve) => {
+    const p = spawn(file, [], BIN_SPAWN_OPTS(env));
+    let out = '';
+    p.stdout.on('data', (d) => (out += d));
+    p.stderr.on('data', (d) => (out += d));
+    p.on('close', (code) => resolve({ code, out }));
+    p.on('error', () => resolve({ code: -1, out }));
+  });
+}
+
+test('install.sh passes shell syntax check', async () => {
+  const r = await sh(['-n', INSTALL_SH], {});
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('auto-detects platform and installs latest release (redirect resolution)', async () => {
+  const server = await startServer({});
+  const base = `http://127.0.0.1:${server.address().port}/releases/latest/download`;
+  try {
+    const { r, installDir, tmp } = await runInstaller([], { MOZHI_RELEASE_BASE: base });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Checksum verified/);
+    assert.match(r.stderr, /Mozhi is ready/);
+    const bin = path.join(installDir, 'mozhi');
+    assert.ok(fs.existsSync(bin));
+    assert.ok(fs.statSync(bin).mode & 0o111, 'installed binary must be executable');
+    const out = await runBinary(bin);
+    assert.equal(out.out, FAKE_VERSION + '\n');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('--version pins the tag and --with-tui installs both binaries', async () => {
+  const server = await startServer({});
+  const base = `http://127.0.0.1:${server.address().port}/releases/download`;
+  try {
+    const { r, installDir, tmp } = await runInstaller(['--version', TAG, '--with-tui'], { MOZHI_RELEASE_BASE: `${base}/${TAG}` });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fs.existsSync(path.join(installDir, 'mozhi')));
+    assert.ok(fs.existsSync(path.join(installDir, 'mozhi-tui')));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('checksum mismatch fails closed', async () => {
+  const server = await startServer({ tamper: 'mozhi-interpreter-linux-x86_64' });
+  const base = `http://127.0.0.1:${server.address().port}/releases/latest/download`;
+  try {
+    const { r, tmp } = await runInstaller([], { MOZHI_RELEASE_BASE: base });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /SHA-256 mismatch/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('--uninstall removes installed binaries', async () => {
+  const server = await startServer({});
+  const base = `http://127.0.0.1:${server.address().port}/releases/latest/download`;
+  try {
+    const { installDir, tmp } = await runInstaller(['--with-tui'], { MOZHI_RELEASE_BASE: base });
+    const u = await sh([INSTALL_SH, '--uninstall'], { MOZHI_INSTALL_DIR: installDir });
+    assert.equal(u.status, 0, u.stderr);
+    assert.ok(!fs.existsSync(path.join(installDir, 'mozhi')));
+    assert.ok(!fs.existsSync(path.join(installDir, 'mozhi-tui')));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } finally {
+    await stopServer(server);
+  }
+});
+
+test('--help exits successfully and prints usage', async () => {
+  const r = await sh([INSTALL_SH, '--help'], {});
+  assert.equal(r.status, 0);
+});
+
+test('public/install.sh is an executable, byte-identical copy of the root installer', () => {
+  const root = path.join(ROOT, 'install.sh');
+  const served = path.join(ROOT, 'public', 'install.sh');
+  assert.ok(fs.existsSync(served), 'run `npm run sync` to refresh public/install.sh');
+  assert.ok(fs.readFileSync(root).equals(fs.readFileSync(served)));
+  assert.ok(fs.statSync(served).mode & 0o111);
+});

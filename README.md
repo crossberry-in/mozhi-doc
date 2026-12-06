@@ -1,26 +1,25 @@
 # Mozhi Docs
 
-Documentation site for Mozhi, built with **Next.js 16**, React, and a Docus-inspired three-column layout.
+A fresh Markdown-driven documentation site for Mozhi, built with **Next.js 16**, React, and a Docus-inspired three-column layout.
 
-## Install Mozhi
+The requested [Docus default starter](https://github.com/nuxt-content/docus/tree/main/.starters/default) uses Nuxt. This project implements a similar documentation experience in Next.js instead; it is not a copy of the Nuxt starter and does not use the Docus runtime.
 
-Install the current ARM64 build on supported Linux or Termux environments:
+## Installer
+
+The canonical shell installer lives at the repository root: [`install.sh`](install.sh).
+It auto-detects OS/libc/CPU, resolves the latest release via GitHub's HTTP redirect
+(no API quota), verifies SHA-256 checksums, installs `mozhi` into `~/.local/bin` and
+smoke-tests it. Every release created by CI publishes the assets it needs
+(`mozhi-interpreter-*`, `mozhi-tui-*`, `checksums-sha256.txt`).
 
 ```sh
-curl -fsSL https://cbjs.vercel.app/mz/install.sh | sh
-hash -r
-mz --version
+curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 ```
 
-The installer downloads the Mozhi **3.12.0 (experimental native)** ARM64 archive and installs the `mz` executable. Linux installs to `/usr/local/bin`; Termux installs to `$PREFIX/bin`.
+`public/install.sh` is kept byte-identical to the root installer; run `npm run sync`
+after editing the root file (`npm run prebuild` does this automatically).
 
-Direct ARM64 archive: [mz-arm64.zip](https://cbjs.vercel.app/mz-arm64.zip)
-
-> The installer and archive above target ARM64. Do not use them on x86_64 or other architectures.
-
-For detailed instructions, see the [Installation Guide](https://crossberry-in.github.io/mozhi-doc/docs/installation/).
-
-## Develop the documentation site
+## Develop
 
 Requires Node.js 22 and npm.
 
@@ -40,16 +39,16 @@ npm run build
 
 The site uses Next.js static export. Production files are written to `out/`; no server, database, credentials, or external API calls are required to build or serve the documentation. Serve `out/` with any static web server. `next start` does not serve static exports.
 
-## Deploy
+## Deploy to Netlify
 
-Connect this repository to the hosting provider and select the desired deploy branch. `netlify.toml` configures:
+Connect this repository in Netlify and select the desired deploy branch. `netlify.toml` configures:
 
 - Base directory: repository root (leave blank).
 - Build command: `npm run build`.
 - Publish directory: `out`.
 - Node.js version: 22.
 
-If the site previously used `site/` as the base directory, clear that override in the hosting settings. A Git push deploys only if the repository and branch are configured with the provider. Deployment configuration in this repository does not by itself create or publish a site.
+If the site previously used `site/` as the base directory, clear that override in Netlify's UI. No API keys or Netlify plugins are needed for this static export. A Git push deploys only if the repository and branch are configured in Netlify. Deployment configuration in this repository does not by itself create or publish a Netlify site.
 
 Optionally set `NEXT_PUBLIC_DOCS_BRANCH` to the branch used by “Edit this page” links (defaults to `main`).
 
@@ -82,6 +81,6 @@ Helpfulness votes stay in the visitor's browser; no analytics or server-side fee
 
 ## Content scope
 
-The documentation describes the current experimental native toolchain and distinguishes verified functionality from legacy interpreter capabilities. This repository contains the docs application, not the compiler implementation.
+The initial content distinguishes the experimental **native 3.11.0** scalar toolchain from older interpreter releases. It does not claim that the historical npm interpreter is the native compiler. This repository contains the docs application, not the compiler implementation.
 
-The previous repository snapshot remains only in an ignored local workspace backup. It is not part of this application, Git commits, or published output.
+The previous repository snapshot remains only in an ignored local workspace backup. It is not part of this application, Git commits, or Netlify's published output.
