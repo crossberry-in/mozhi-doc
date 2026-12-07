@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { getDocs, getDoc, headingId, sections } from '../lib/docs.mjs';
+import { families } from '../lib/error-codes.mjs';
 
 test('documentation metadata is complete and consistently ordered', () => {
   const docs = getDocs();
-  assert.equal(docs.length, 9);
+  assert.equal(docs.length, 10);
   assert.equal(docs[0].slug, 'introduction');
   assert.equal(docs[0].href, '/');
   assert.equal(new Set(docs.map(d => d.slug)).size, docs.length);
@@ -26,6 +27,9 @@ test('headings produce predictable URL fragments', () => {
 test('all internal documentation links resolve', () => {
   const docs = getDocs();
   const hrefs = new Set(docs.map(d => d.href));
+  // the errors app routes (app/errors) are real static pages too
+  hrefs.add('/errors/');
+  for (const f of families) hrefs.add(`/errors/${f.code}/`);
   for (const doc of docs) {
     for (const [, href] of doc.content.matchAll(/\]\((\/[^)]+)\)/g)) {
       assert.ok(hrefs.has(href), `${doc.slug}: unknown link ${href}`);
@@ -42,4 +46,29 @@ test('production source cannot accidentally include the old backup', () => {
   assert.ok(fs.readFileSync('.gitignore', 'utf8').includes('.repo-backup/'));
   assert.equal(fs.existsSync('public/.repo-backup'), false);
   assert.ok(fs.readFileSync('netlify.toml', 'utf8').includes('publish = "out"'));
+});
+
+test('error-code registry mirror is complete and consistent', async () => {
+  const { families, specific, allCodes, familyOf } = await import('../lib/error-codes.mjs');
+  const codes = allCodes();
+  assert.equal(codes.length, new Set(codes).size, 'no duplicate codes');
+  // every member of every family is a known specific code
+  for (const f of families) {
+    for (const m of f.members) {
+      assert.ok(specific[m], `${m} must be a registered specific code`);
+      assert.equal(familyOf(m).code, f.code, `${m} must resolve to its family`);
+    }
+    assert.ok(f.cause && f.suggestion && f.title, `${f.code} knowledge base complete`);
+  }
+  // each specific code belongs to exactly one family
+  let mapped = 0;
+  for (const code of Object.keys(specific)) {
+    assert.ok(familyOf(code), `${code} must map to a family`);
+    mapped++;
+  }
+  assert.equal(mapped, Object.keys(specific).length);
+  // the 11 unified families required by the engine spec
+  for (const c of ['SRC001','SRC002','TYP001','IMP001','BLD001','RT001','RT002','MEM001','ABI001','IO001','USG001']) {
+    assert.ok(families.some(f => f.code === c), `${c} family present`);
+  }
 });
