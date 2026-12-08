@@ -89,9 +89,17 @@ fetch() { # fetch <url> <outfile|-> : retries, fails non-zero on HTTP error
 
 resolve_latest_tag() { # echoes e.g. v3.13.0 by following GitHub's redirect
   command -v curl >/dev/null 2>&1 || return 1
-  curl -fsSI -o /dev/null -w '%{url_effective}' \
+  _tag=$(curl -fsSI -o /dev/null -w '%{url_effective}' \
     "https://github.com/${REPO}/releases/latest" 2>/dev/null \
-    | sed -n 's#.*/tag/\([^/?#]*\).*#\1#p'
+    | sed -n 's#.*/tag/\([^/?#]*\).*#\1#p')
+  if [ -z "${_tag:-}" ]; then
+    # Some environments (proxies, hardened curl builds) do not follow the
+    # redirect on HEAD requests; retry once with a full GET.
+    _tag=$(curl -fsSL -o /dev/null -w '%{url_effective}' \
+      "https://github.com/${REPO}/releases/latest" 2>/dev/null \
+      | sed -n 's#.*/tag/\([^/?#]*\).*#\1#p')
+  fi
+  [ -n "${_tag:-}" ] && printf '%s\n' "$_tag"
 }
 
 # ---- platform auto-detection -------------------------------------------------
