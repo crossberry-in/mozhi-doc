@@ -39,6 +39,6 @@ Start with installation if you're new here. Already have Mozhi on your machine? 
 
 ## A note on versions
 
-Mozhi has more than one execution engine. The experimental **native 3.11.0** toolchain currently supports a limited scalar language and stdin source execution. Older interpreter releases have a broader, different feature set.
+The latest documented Mozhi release is **3.13.2**. Mozhi has more than one execution engine, and release numbers alone do not imply that every execution engine has the same feature set.
 
-These docs distinguish verified native functionality from legacy interpreter capabilities. A feature in an older example is not a promise of native 3.11.0 support. See the roadmap before choosing an execution engine.
+The limited scalar native baseline recorded in these pages is the experimental **3.11.0** toolchain. This is a historical, verified baseline—not a claim that 3.13.2 has identical capabilities. Check the release notes and CLI help for the exact features included in your installed 3.13.2 distribution. See the roadmap before choosing an execution engine.
