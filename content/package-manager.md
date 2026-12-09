@@ -107,6 +107,13 @@ type = "library"
 
 The manifest is validated before use: package name, semantic version, entry point, and dependency declarations are checked, and a malformed manifest is rejected with a structured error instead of a partial install. Optional fields stay optional.
 
+Since **3.14.1** the entry field is accepted under both spellings — `main`
+(the scaffolder's canonical form) and `entry` (the form public packages
+such as `github:crossberry-in/Random` use) — and the manifest-not-found
+diagnostic names both spellings plus the exact manifest paths that were
+searched (`mozhi.toml`, `package.toml`), so a PKG002 can no longer look
+like a schema mismatch.
+
 Installed packages live in one of two roots. A project-local install keeps everything inside the project; a global install (`-g`) uses the per-user root (configurable through an environment variable, never a hard-coded absolute path):
 
 ```text
@@ -154,6 +161,18 @@ Dependency resolution is recursive and deterministic: tags and commits resolve t
 ## Update and uninstall
 
 `mz update <package>` refreshes one package; `mz update --all` refreshes every installed package; both act on the scope that owns the package and say so in their output. Uninstalling a package that another installed package depends on is refused with a clear error, and the removal is mirrored into that scope's `pkg.json`.
+
+Since **3.14.1** update invalidates only the affected source's own Git-cache
+entry (it no longer deletes the whole cache), and every cache entry is
+validated before use: an entry is used only when git resolves its HEAD and
+the entry is a non-bare clone with a checked-out worktree. Degraded states
+— a partially initialized or empty directory, a bare clone, a snapshot
+without `.git`, even a regular file at the cache path — are repaired by
+re-cloning that entry only; other cache entries and installed packages are
+never touched. Updates install through the same staging + atomic-rename
+transaction as installs, so a failed update always preserves the previous
+installation. The root-cause analysis for the 3.14.0 PKG002 reports lives
+in the compiler repository at `docs/PKG002_ROOT_CAUSE.md`.
 
 ## Publishing workflow
 
