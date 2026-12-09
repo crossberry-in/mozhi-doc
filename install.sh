@@ -191,6 +191,28 @@ mz_is_ours() {
   [ -f "$_md/mz" ] && [ -f "$_md/mozhi" ] && cmp -s "$_md/mz" "$_md/mozhi"
 }
 
+# mozhi_probe <file> - true when <file> runs and announces itself as Mozhi
+# (e.g. "Mozhi 3.13.0"); that line is left in $PROBE_VER. Only the file's own
+# --version is run, with no input.
+mozhi_probe() {
+  PROBE_VER=''
+  if [ ! -f "$1" ] || [ ! -x "$1" ]; then return 1; fi
+  PROBE_VER=$("$1" --version </dev/null 2>&1 | head -n 1) || PROBE_VER=''
+  case "$PROBE_VER" in
+    [Mm]ozhi*) return 0 ;;
+  esac
+  return 1
+}
+
+# mz_is_mozhi <dir> - <dir>/mz is Mozhi's shortcut, an older Mozhi copy, or a
+# link to another Mozhi build. Anything else called `mz` is a different
+# program and is never touched.
+mz_is_mozhi() {
+  if mz_is_ours "$1"; then return 0; fi
+  if [ -d "$1/mz" ]; then return 1; fi
+  mozhi_probe "$1/mz"
+}
+
 # ---- flags ------------------------------------------------------------------
 DO_TUI=0 DO_SYSTEM=0 DO_ADDPATH=0 DO_UNINSTALL=0 DO_ALIAS=1 PREFIX='' WANT_VERSION=''
 while [ $# -gt 0 ]; do
@@ -307,7 +329,7 @@ if [ "$DO_UNINSTALL" = 1 ]; then
   for d in "${MOZHI_INSTALL_DIR:-}" "$HOME/.local/bin" /usr/local/bin; do
     [ -n "$d" ] || continue
     # the mz shortcut goes first (its ownership check compares it with mozhi)
-    if mz_is_ours "$d"; then rm -f "$d/mz" && ok "removed $d/mz"; fi
+    if mz_is_mozhi "$d"; then rm -f "$d/mz" && ok "removed $d/mz"; fi
     for f in "$d/mozhi" "$d/mozhi-tui"; do
       if [ -f "$f" ]; then rm -f "$f" && ok "removed $f"; fi
     done
@@ -583,10 +605,16 @@ fi
 chmod 755 "$BIN_PATH"
 
 # Is there already an `mz` here, and is it ours? (checked before mozhi is replaced)
-MZ_STATE=none MZ_OK=0 MZ_PRESENT=0 MZ_OURS=0
+MZ_STATE=none MZ_OK=0 MZ_PRESENT=0 MZ_OURS=0 MZ_OLD=''
 if [ -e "$INSTALL_DIR/mz" ] || [ -L "$INSTALL_DIR/mz" ]; then
   MZ_PRESENT=1
-  if mz_is_ours "$INSTALL_DIR"; then MZ_OURS=1; fi
+  if mz_is_ours "$INSTALL_DIR"; then
+    MZ_OURS=1
+  elif mz_is_mozhi "$INSTALL_DIR"; then
+    # an older Mozhi copy (or a link to another Mozhi build): replace it with
+    # a shortcut to the new mozhi so mz and mozhi are always the same command
+    MZ_OURS=1 MZ_OLD="$PROBE_VER"
+  fi
 fi
 
 if [ -f "$INSTALL_DIR/mozhi" ] || [ -L "$INSTALL_DIR/mozhi" ]; then
@@ -604,7 +632,11 @@ fi
 if [ "$DO_ALIAS" = 1 ]; then
   if [ "$MZ_PRESENT" = 1 ] && [ "$MZ_OURS" != 1 ]; then
     warn "$INSTALL_DIR/mz already exists and is not Mozhi - left untouched (no mz shortcut)."
+    warn "Rename or remove it and run the installer again to get the mz shortcut."
   else
+    if [ -n "$MZ_OLD" ]; then
+      step "Replacing the older mz (${MZ_OLD}) so mz and mozhi stay the same..."
+    fi
     rm -f "$INSTALL_DIR/mz"
     if ln -s mozhi "$INSTALL_DIR/mz" 2>/dev/null; then
       MZ_STATE=link
