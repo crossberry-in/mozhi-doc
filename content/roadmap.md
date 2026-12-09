@@ -22,17 +22,18 @@ The latest documented Mozhi release is **3.13.2**. The native capability details
 
 Three workstreams target the 3.14.0 release. Everything marked PLANNED is design work, not an available feature.
 
-### Package manager and MZX library system — M1+M2 shipped in 3.14.0-alpha.1
+### Package manager and MZX library system — M1+M2 shipped in 3.14.0
 
-A universal package layer around the existing module system and MZX 2.0 toolchain. Milestones M1 (package infrastructure) and M2 (source imports) shipped in [3.14.0-alpha.1](https://github.com/crossberry-in/mozhi-doc/releases/tag/v3.14.0-alpha.1); see [package manager](/docs/package-manager/) for the full design and the honest boundary list.
+A universal package layer around the existing module system and MZX 2.0 toolchain. Milestones M1 (package infrastructure) and M2 (source imports) shipped in [3.14.0](https://github.com/crossberry-in/mozhi-doc/releases/tag/v3.14.0), including the install scope model (`mz i <source>` for project-local `.pkg/` installs, `mz i -g` for global `~/.mozhi/packages` installs) and the auto-written `pkg.json` registries; see [package manager](/docs/package-manager/) for the full design and the honest boundary list.
 
 | Workstream | Scope | Status |
 | --- | --- | --- |
-| Git installation | `mz install github:user/package`, tags, branches, commits, HTTPS URLs, local paths | Shipped in 3.14.0-alpha.1 |
-| Manifest and lock file | `mozhi.toml` package manifests and deterministic `mozhi.lock` resolution | Shipped in 3.14.0-alpha.1 |
-| Package imports | `import pkg`, `import pkg as alias`, `from pkg import fn`, `pub fn` visibility | Shipped in 3.14.0-alpha.1 |
-| Dependency engine | Recursive resolution, cycle detection, deduplication, conflict errors | Shipped in 3.14.0-alpha.1 |
-| MZX libraries | `mz pkg build` library artifacts with export symbol tables and integrity metadata | Planned (next alpha) |
+| Git installation | `mz i github:user/package`, tags, branches, commits, HTTPS URLs, local paths | Shipped in 3.14.0 |
+| Install scopes + pkg.json | `<cwd>/.pkg/` local installs, `-g` global installs, auto-written `pkg.json` version registries | Shipped in 3.14.0 |
+| Manifest and lock file | `mozhi.toml` package manifests and deterministic `mozhi.lock` resolution | Shipped in 3.14.0 |
+| Package imports | `import pkg`, `import pkg as alias`, `from pkg import fn`, `pub fn` visibility | Shipped in 3.14.0 |
+| Dependency engine | Recursive resolution, cycle detection, deduplication, conflict errors | Shipped in 3.14.0 |
+| MZX libraries | `mz pkg build` library artifacts with export symbol tables and integrity metadata | Planned (next 3.14.x patch) |
 | Portable builds | Executable MZX that bundles every dependency module for offline use | Planned |
 
 ### Graphics engine — PLANNED

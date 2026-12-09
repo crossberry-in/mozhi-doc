@@ -9,19 +9,25 @@ Mozhi package management is being developed as a layer around the language's mod
 
 ## Current status
 
-Package management milestones **M1 and M2 shipped in [Mozhi 3.14.0-alpha.1](https://github.com/crossberry-in/mozhi-doc/releases/tag/v3.14.0-alpha.1)** (a prerelease; install it with `--version v3.14.0-alpha.1`). That release includes:
+Package management milestones **M1 and M2 shipped in [Mozhi 3.14.0](https://github.com/crossberry-in/mozhi-doc/releases/tag/v3.14.0)** (the first stable package-manager release). That release includes:
 
-- `mz install` from Git (`github:<user>/<repo>`, `@vX.Y.Z` tags, `#branch`, `#<commit>`, HTTPS URLs, local directories, local `.tar.gz` archives), `mz uninstall`, `mz update`, `mz list`, `mz search`, `mz info`, `mz pkg create/build/verify/inspect/clean`, and `mz cache info/clean`.
-- `mozhi.toml` manifests, `~/.mozhi/packages` storage (override with `MOZHI_PACKAGES`), a Git clone cache, `installed.toml`, and a project `mozhi.lock` with resolved commits.
+- `mz install` (short alias **`mz i`**) from Git (`github:<user>/<repo>`, `@vX.Y.Z` tags, `#branch`, `#<commit>`, HTTPS URLs, local directories, local `.tar.gz` archives) with two install **scopes**: the default installs project-locally into the command directory's `.pkg/`; `-g` installs globally into `~/.mozhi/packages`.
+- Every install **auto-writes a `pkg.json` registry** — the project's `./pkg.json` for local installs, `~/.mozhi/pkg.json` for global ones — registering each package's name, version, source, ref, resolved commit and install time. Uninstall and update keep it in sync.
+- `mz uninstall`, `mz update`, `mz list`, `mz search`, `mz info`, `mz pkg create/build/verify/inspect/info/clean`, and `mz cache info/clean`.
+- `mozhi.toml` manifests, a Git clone cache, a legacy `~/.mozhi/installed.toml` mirror, and a project `mozhi.lock` with resolved commits.
 - Package imports in the interpreter: `import pkg`, `import pkg as alias`, and `from pkg import fn`, with `pub fn` export visibility — private symbols are a PKG011 error, missing exports a PKG010 error, and PKG001–PKG016 are registered with `mz explain`.
 - Recursive dependency installation with cycle detection (PKG006) and conflict detection (PKG015).
 
-Still PLANNED for a later 3.14.0 alpha: library **MZX artifacts** (`mz pkg build --format mzx` reports a structured error today and `--format source` validates the package), portable MZX bundling of package dependencies, and registry-backed `mz list --available` beyond the cached index. The interpreter is the first execution target; other engines follow the same milestone rules.
+Still PLANNED for a later 3.14.x patch: library **MZX artifacts** (`mz pkg build --format mzx` reports a structured error today and `--format source` validates the package), portable MZX bundling of package dependencies, and registry-backed `mz list --available` beyond the cached index. The interpreter is the first execution target; other engines follow the same milestone rules.
 
 Install the reference package with the released CLI:
 
 ```bash
-mz install github:crossberry-in/mz-math
+# project-local: packages land in <cwd>/.pkg/, project gets pkg.json
+mz i github:crossberry-in/mz-math
+
+# global: packages land in ~/.mozhi/packages, registry ~/.mozhi/pkg.json
+mz i -g github:crossberry-in/mz-math
 ```
 
 ```text
@@ -34,9 +40,38 @@ print(math.multiply(5, 6))  # 30
 
 | Command group | Commands | Purpose |
 | --- | --- | --- |
-| Package management | `mz install`, `mz uninstall`, `mz update`, `mz list`, `mz search`, `mz info` | Install from Git or local sources, inspect, update, remove |
-| Package authoring | `mz pkg create`, `mz pkg build`, `mz pkg verify`, `mz pkg inspect`, `mz pkg clean` | Scaffold, build, verify, and inspect packages |
+| Package management | `mz install` / `mz i`, `mz uninstall`, `mz update`, `mz list`, `mz search`, `mz info` | Install from Git or local sources, inspect, update, remove |
+| Package authoring | `mz pkg create`, `mz pkg build`, `mz pkg verify`, `mz pkg inspect`, `mz pkg info`, `mz pkg clean` | Scaffold, build, verify, inspect packages; print the pkg.json registry |
 | Cache | `mz cache clean`, `mz cache info` | Inspect and reclaim the local package cache |
+
+## Install scopes
+
+The install scope decides where packages live and which registry file records them:
+
+| Command | Packages land in | Registry (written automatically) |
+| --- | --- | --- |
+| `mz i <source>` | `<cwd>/.pkg/<name>/` | `<cwd>/pkg.json` |
+| `mz i -g <source>` | `$MOZHI_PACKAGES` or `~/.mozhi/packages/<name>/` | `~/.mozhi/pkg.json` (legacy `~/.mozhi/installed.toml` kept in sync) |
+| `mz i --root DIR <source>` | `DIR/<name>/` | `<cwd>/pkg.json` |
+
+`pkg.json` is a plain, reviewable JSON file:
+
+```json
+{
+  "version": 1,
+  "scope": "local",
+  "packages": [
+    {"name": "math", "version": "1.0.0",
+     "source": "github:crossberry-in/mz-math",
+     "repo": "https://github.com/crossberry-in/mz-math.git",
+     "commit": "f12ec46…", "installed_at": "2026-12-09T09:47:41Z"}
+  ]
+}
+```
+
+The registry is the version record behind `mz pkg info` (summary: `NAME VERSION SCOPE SOURCE`), `mz pkg info <name>` (full record: version, source, commit, scope, exports) and `mz list` (local and global sections). Both scopes can hold the same package at once; imports prefer the local `.pkg` copy.
+
+Imports resolve installed packages through a fixed order: `./.pkg/<name>` first (also probed on every ancestor of the importing script's directory), then the legacy project roots, then the global `~/.mozhi/packages`, so a local install shadows a global one and any installed package shadows the standard library.
 
 ## Package sources
 
@@ -72,24 +107,28 @@ type = "library"
 
 The manifest is validated before use: package name, semantic version, entry point, and dependency declarations are checked, and a malformed manifest is rejected with a structured error instead of a partial install. Optional fields stay optional.
 
-Installed packages live under a per-user root (configurable through an environment variable, never a hard-coded absolute path):
+Installed packages live in one of two roots. A project-local install keeps everything inside the project; a global install (`-g`) uses the per-user root (configurable through an environment variable, never a hard-coded absolute path):
 
 ```text
-~/.mozhi/
+<project>/                # mz i <source>  (default, local scope)
+├── .pkg/<package>/
+│   ├── mozhi.toml
+│   └── src/
+└── pkg.json              # auto-written registry
+
+~/.mozhi/                 # mz i -g <source>  (global scope)
 ├── packages/<package>/
 │   ├── mozhi.toml
-│   ├── src/
-│   └── build/<package>.mzx
-├── cache/
-│   ├── git/
-│   └── mzx/
-├── registry/
-└── installed.toml
+│   └── src/
+├── cache/git/            # Git clone cache
+├── registry/             # cached official registry index
+├── pkg.json              # auto-written registry
+└── installed.toml        # legacy mirror of pkg.json
 ```
 
 ## Package imports
 
-Once a package is installed, the module resolver finds it through a fixed priority: installed packages first (a package named `math` shadows the builtin `math` module until the package is uninstalled), then project-local files and libraries, then the standard library, with network registry lookup as the last resort. The import forms:
+Once a package is installed, the module resolver finds it through a fixed priority: `./.pkg/<name>` first, then the other project-local roots, then the global `~/.mozhi/packages` — so a package named `math` shadows the builtin `math` module until the package is uninstalled. Network registry lookup stays the last resort. The import forms:
 
 ```text
 import math                    # namespace: math.add(10, 20)
@@ -110,11 +149,11 @@ A build writes its artifact atomically: a failed build never replaces the last g
 
 ## Dependencies and the lock file
 
-Dependency resolution is recursive and deterministic: tags and commits resolve to exact revisions, cycles are detected and reported (PKG006), duplicate requirements are deduplicated, and conflicts produce structured errors instead of guesses (PKG015). The result is recorded in `~/.mozhi/installed.toml` with name, version, source, resolved commit, and install time; projects get a `mozhi.lock` pinning the packages installed during that run. A project with a lock file rebuilds the same dependency tree from any machine. Artifact integrity hashes and runtime ABI compatibility columns arrive with the MZX library encoder.
+Dependency resolution is recursive and deterministic: tags and commits resolve to exact revisions, cycles are detected and reported (PKG006), duplicate requirements are deduplicated, and conflicts produce structured errors instead of guesses (PKG015). The result is recorded in the scope's `pkg.json` (plus the legacy `~/.mozhi/installed.toml` for global installs) with name, version, source, resolved commit, and install time; projects get a `mozhi.lock` pinning the packages installed during that run. A project with a lock file rebuilds the same dependency tree from any machine. Artifact integrity hashes and runtime ABI compatibility columns arrive with the MZX library encoder.
 
 ## Update and uninstall
 
-`mz update <package>` refreshes one package; `mz update --all` refreshes every installed package. Uninstalling a package that another installed package depends on is refused with a clear error. Updates preserve project lock files and update dependency metadata.
+`mz update <package>` refreshes one package; `mz update --all` refreshes every installed package; both act on the scope that owns the package and say so in their output. Uninstalling a package that another installed package depends on is refused with a clear error, and the removal is mirrored into that scope's `pkg.json`.
 
 ## Publishing workflow
 
@@ -126,7 +165,7 @@ Publishing stays a manual Git operation — the toolchain never pushes on your b
 4. Commit and tag the repository (`v1.0.0`).
 5. Push to GitHub or any Git host.
 
-Consumers then run `mz install github:user/mypackage@v1.0.0`. A repository may also ship a pre-built MZX artifact; the installer verifies its manifest, integrity, format, and ABI before preferring it over a source build, and falls back to a source build when the artifact is missing or incompatible.
+Consumers then run `mz i github:user/mypackage@v1.0.0` (or `mz i -g …` for a machine-wide install). A repository may also ship a pre-built MZX artifact; the installer verifies its manifest, integrity, format, and ABI before preferring it over a source build, and falls back to a source build when the artifact is missing or incompatible.
 
 ## Security rules
 
@@ -159,13 +198,13 @@ Structured package errors follow the unified diagnostics registry, each with a c
 
 | Milestone | Scope | Status |
 | --- | --- | --- |
-| M1 Package infrastructure | Manifest parser, package root, Git URL parser and installer, CLI commands | Shipped in 3.14.0-alpha.1 |
-| M2 Source imports | Module resolution, `pub` visibility, namespace, alias, and selective imports, dependency resolution | Shipped in 3.14.0-alpha.1 |
-| M3 MZX libraries | Library artifacts, export symbol metadata, ABI checks, loaders | Planned (next alpha) |
+| M1 Package infrastructure | Manifest parser, package roots (`./.pkg` + `~/.mozhi/packages`), pkg.json registries, Git URL parser and installer, CLI commands | Shipped in 3.14.0 |
+| M2 Source imports | Module resolution, `pub` visibility, namespace, alias, and selective imports, dependency resolution | Shipped in 3.14.0 |
+| M3 MZX libraries | Library artifacts, export symbol metadata, ABI checks, loaders | Planned (next 3.14.x patch) |
 | M4 Build integration | Source and MZX package builds, native builds with dependencies, portable bundling, offline execution | Partial: source builds and offline install shipped; MZX bundling planned |
 | M5 Quality and release | Security tests, platform validation, performance, documentation, regression, version bump | In progress |
 
-Core test suites (26 package-manager checks plus the resolver suite) use temporary local Git repositories, so the package tests do not require network access.
+Core test suites (32 package-manager checks plus the 23-check resolver suite) use temporary local Git repositories, so the package tests do not require network access.
 
 ## Related documentation
 
