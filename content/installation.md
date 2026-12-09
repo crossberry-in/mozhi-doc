@@ -53,7 +53,7 @@ The installer also honors documented environment overrides such as `MOZHI_VERSIO
 
 Visit [official GitHub releases](https://github.com/crossberry-in/mozhi-doc/releases) and read the release notes before downloading a binary. Check the supported operating system, CPU architecture, and included execution engine.
 
-The native **3.11.0** roadmap describes a limited scalar implementation. The historical npm package is **3.1.1**, not the native 3.11.0 compiler.
+The latest documented Mozhi release is **3.13.2**. The native **3.11.0** roadmap below is a recorded experimental baseline, not a feature list for 3.13.2. The historical npm package is **3.1.1**, not the native 3.11.0 compiler. Use the release notes and the selected distribution's CLI help to confirm what is included.
 
 ## Install the legacy interpreter
 
