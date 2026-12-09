@@ -53,18 +53,7 @@ The installer also honors documented environment overrides such as `MOZHI_VERSIO
 
 Visit [official GitHub releases](https://github.com/crossberry-in/mozhi-doc/releases) and read the release notes before downloading a binary. Check the supported operating system, CPU architecture, and included execution engine.
 
-The latest documented Mozhi release is **3.13.2**. The native **3.11.0** roadmap below is a recorded experimental baseline, not a feature list for 3.13.2. The historical npm package is **3.1.1**, not the native 3.11.0 compiler. Use the release notes and the selected distribution's CLI help to confirm what is included.
-
-## Install the legacy interpreter
-
-For Linux x86_64 and ARM64, the historical npm distribution bundles the legacy interpreter:
-
-```bash
-npm install -g @crossberryweb/mozhi@3.1.1
-mozhi --version
-```
-
-This package installs `mozhi`. Do not assume an `mz` alias is installed by npm. Use `mozhi` in place of `mz` in examples when that is the command available on your machine.
+The latest documented Mozhi release is **3.13.2**. The native **3.11.0** roadmap below is a recorded experimental baseline, not a feature list for 3.13.2. Use the release notes and the selected distribution's CLI help to confirm what is included.
 
 ## Install a release binary manually
 
