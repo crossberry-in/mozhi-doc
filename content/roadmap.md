@@ -18,6 +18,44 @@ The latest documented Mozhi release is **3.13.2**. The native capability details
 | UTF-8 validation and 1 MiB limit | Implemented for stdin |
 | ARM64 stdin execution | Verification pending |
 
+## The 3.14.0 cycle
+
+Three workstreams target the 3.14.0 release. Everything marked PLANNED is design work, not an available feature.
+
+### Package manager and MZX library system — PLANNED
+
+A universal package layer around the existing module system and MZX 2.0 toolchain, targeting 3.14.0. See [package manager](/docs/package-manager/) for the full target design.
+
+| Workstream | Scope |
+| --- | --- |
+| Git installation | `mz install github:user/package`, tags, branches, commits, HTTPS URLs, local paths |
+| Manifest and lock file | `mozhi.toml` package manifests and deterministic `mozhi.lock` resolution |
+| Package imports | `import pkg`, `import pkg as alias`, `from pkg import fn`, `pub fn` visibility |
+| MZX libraries | `mz pkg build` library artifacts with export symbol tables and integrity metadata |
+| Portable builds | Executable MZX that bundles every dependency module for offline use |
+| Dependency engine | Recursive resolution, cycle detection, deduplication, conflict errors |
+
+### Graphics engine — PLANNED
+
+The adopted specification phases target 3.14.0 through 3.16.0. Nothing described below is implemented; no graphics builtin is advertised before it runs in a published CLI.
+
+| Phase | Scope | Target |
+| --- | --- | --- |
+| Phase 0 | Frame-sink host interface and scaffolding, no behavior change | 3.14.0-alpha.1 |
+| Phase 1 | Terminal canvas, ASCII/Unicode block rendering, basic colors | 3.14.0-alpha.2 |
+| Phase 2 | Truecolor/HEX, gradients, primitives, math helpers | 3.14.0-beta.1 |
+| Phase 3 | Pixel Art Engine, Icon Creator, MZPIX/MZART/MZICON, PNG/BMP export | 3.14.0 |
+| Phase 4 | Sprite engine and animation engine, GIF export | 3.15.0-alpha.1 |
+| Phase 5 | CLI animation components, interactive editor, SVG | 3.15.0 |
+| Phase 6 | Conversion pipelines and remaining exports | 3.16.0-alpha.1 |
+| Phase 7 | Performance, ARM64, security hardening, documentation completion | 3.16.0 |
+
+Explicit non-claims: no JPEG support, no Windows/macOS graphics support today, and no interactive editor before Phase 5.
+
+### Error intelligence — in tree, targeting 3.14.0
+
+The unified diagnostics engine is implemented in-tree and covered by tests: one central registry (SRC, TYP, IMP, BLD, RT, MEM, ABI, IO, USG families), per-code knowledge base, error IDs, the smart formatter, JSONL error history, `mz explain`, `mz check`, `mz doctor`, the safe auto-fix framework (`mz fix` previews only; `--apply` writes), and opt-in execution fuel (`RT002`). The per-code reference pages are live under [errors](/docs/errors/). LSP surfacing of unified codes is planned for 3.15.0.
+
 ## What comes next
 
 1. Dynamic strings, arrays, objects, and null.
@@ -34,6 +72,8 @@ These are plans, not available features or promised delivery dates.
 A feature is implemented only when the frontend, MIR, verifier, native lowering, runtime, diagnostics, documentation, and relevant tests agree. Platform claims need execution evidence.
 
 There should be no silent interpreter, JavaScript, Python, or external compiler fallback for unsupported native constructs.
+
+A future enters user documentation as an available feature only when a published CLI runs its syntax.
 
 ## Release policy
 
