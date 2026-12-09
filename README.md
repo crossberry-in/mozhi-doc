@@ -2,7 +2,7 @@
 
 **Mozhi (மொழி)** is a programming language built around a simple idea: code should be easy to read, write, and understand.
 
-This README is a language user guide. It covers installing Mozhi, writing programs, using the CLI, and understanding the current execution engines.
+This README is a language user guide. It covers installing Mozhi, writing programs, using the CLI, and understanding the current execution engines. The latest documented Mozhi release is **3.13.2**; always check the release notes for platform assets and feature details.
 
 ## Install Mozhi
 
