@@ -5,7 +5,7 @@ section: Resources
 icon: route
 order: 8
 ---
-The current native toolchain version is **3.11.0**. This page summarizes the recorded experimental native roadmap; it is not a new release announcement.
+The latest documented Mozhi release is **3.13.2**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.13.2 or a new release announcement. Check the release notes for changes after that baseline.
 
 ## Current baseline
 
