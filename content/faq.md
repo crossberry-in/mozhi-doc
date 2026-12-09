@@ -17,9 +17,9 @@ This site takes inspiration from the Docus default starter's documentation layou
 
 No. Older interpreter releases and the experimental native 3.11.0 toolchain have different capabilities. These docs call out the distinction. Start with the roadmap for the native baseline.
 
-## Does npm install the native compiler?
+## How do I install Mozhi?
 
-The historical `@crossberryweb/mozhi@3.1.1` package bundles the legacy Linux interpreter, not the native 3.11.0 toolchain. Check release notes for the distribution you intend to use.
+Use the official one-line installer or download a platform-compatible binary from the [GitHub releases page](https://github.com/crossberry-in/mozhi-doc/releases). Follow the installation guide and check the release notes for the features included in your selected distribution.
 
 ## Where is the compiler source?
 
