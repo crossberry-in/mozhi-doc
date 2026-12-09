@@ -190,3 +190,8 @@ Unsupported features should produce clear errors. Do not assume the compiler sil
 - [Imports and modules](https://mozhi-doc.enzonic.dev/docs/imports/)
 - [Package manager](https://mozhi-doc.enzonic.dev/docs/package-manager/)
 - [Roadmap](https://mozhi-doc.enzonic.dev/docs/roadmap/)
+
+## Contributors
+
+- [crossberry-in](https://github.com/crossberry-in)
+- [mozhi-cb](https://github.com/mozhi-cb)
