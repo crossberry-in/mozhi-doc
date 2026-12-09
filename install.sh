@@ -1,6 +1,7 @@
 #!/bin/sh
 # =============================================================================
 # Mozhi installer - pixel edition.
+# Mozhi is created by CrossberryWeb - https://crossberry.vercel.app (official)
 #
 #   curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 #
@@ -11,10 +12,11 @@
 #   3. Downloads the matching mozhi interpreter binary and the release's
 #      checksums-sha256.txt, and FAILS CLOSED on any checksum mismatch.
 #   4. Installs `mozhi` (and optionally `mozhi-tui` with --with-tui) into
-#      ~/.local/bin by default, then runs a --version smoke test.
+#      ~/.local/bin by default, plus a short `mz` command that is the same
+#      program (mozhi --version  ==  mz --version), then runs a smoke test.
 #
-# New in the pixel edition (terminal only; piped/CI output stays plain):
-#   - animated pixel-art logo banner
+# Pixel edition (terminal only; piped/CI output stays plain text):
+#   - animated pixel-art Crossberry logo banner (the logo's own colors)
 #   - pixel-colored status icons (step / ok / warn / error)
 #   - pixel "scanner" spinner with live download size
 #   - pixel check-mark success panel
@@ -26,7 +28,8 @@
 #   --prefix DIR       install into DIR/bin (overrides --system)
 #   --with-tui         also install the mozhi-tui companion binary
 #   --add-path         append the install dir to shell profile files (opt-in)
-#   --uninstall        remove installed mozhi binaries
+#   --no-mz            do not install the `mz` shortcut
+#   --uninstall        remove installed mozhi binaries (and the mz shortcut)
 #   --no-anim          turn off animations (colors and icons stay)
 #   --no-banner        skip the pixel logo banner
 # Environment overrides:
@@ -43,45 +46,54 @@ LC_ALL=C
 export LC_ALL
 
 REPO=crossberry-in/mozhi-doc
+SITE=https://crossberry.vercel.app
 
 # ---- terminal capabilities (stderr only, so piping stays clean) -------------
-TTY2=0 COLOR=0 ANIM=0 SHOW_BANNER=0
-if [ -t 2 ]; then
-  TTY2=1
-  if [ "${TERM:-dumb}" != dumb ]; then
-    SHOW_BANNER=1
-    if [ -z "${NO_COLOR:-}" ]; then
-      case "${COLORTERM:-}:${TERM:-}" in
-        *256color*|*truecolor*|*24bit*) COLOR=256 ;;
-        *) COLOR=8 ;;
-      esac
-    fi
-    # animations need a real terminal, fractional sleep and a non-CI context
-    if [ -z "${MOZHI_NO_ANIM:-}" ] && [ -z "${CI:-}" ] && sleep 0.01 2>/dev/null; then
-      ANIM=1
-    fi
+COLOR=0 ANIM=0 SHOW_BANNER=0
+if [ -t 2 ] && [ "${TERM:-dumb}" != dumb ]; then
+  SHOW_BANNER=1
+  if [ -z "${NO_COLOR:-}" ]; then
+    case "${COLORTERM:-}:${TERM:-}" in
+      *truecolor*|*24bit*) COLOR=24 ;;
+      *256color*)          COLOR=256 ;;
+      *)                   COLOR=8 ;;
+    esac
+  fi
+  # animations need a real terminal, fractional sleep and a non-CI context
+  if [ -z "${MOZHI_NO_ANIM:-}" ] && [ -z "${CI:-}" ] && sleep 0.01 2>/dev/null; then
+    ANIM=1
   fi
 fi
 if [ -n "${MOZHI_NO_BANNER:-}" ]; then SHOW_BANNER=0; fi
 
-# ---- pixel palette ------------------------------------------------------------
+# ---- Crossberry pixel palette (taken from the logo) ----------------------------
+#   FIRE  red-orange "C"      WINE  crimson "B" top
+#   SLATE grey "B" bottom     EMBER the fade between red and grey
 ESC=$(printf '\033')
 RESET='' BOLD='' DIM=''
 if [ "$COLOR" != 0 ]; then
   RESET="${ESC}[0m" BOLD="${ESC}[1m" DIM="${ESC}[2m"
 fi
-if [ "$COLOR" = 256 ]; then
-  N_GREEN=78 N_CYAN=51 N_YELLOW=220 N_RED=203 N_MAGENTA=171
-  N_BLUE=69 N_WHITE=255 N_DARK=238 N_ORANGE=208 N_PINK=213
-  _bg() { printf '%s[48;5;%sm' "$ESC" "$1"; }
-  _fg() { printf '%s[38;5;%sm' "$ESC" "$1"; }
-elif [ "$COLOR" = 8 ]; then
-  N_GREEN=2 N_CYAN=6 N_YELLOW=3 N_RED=1 N_MAGENTA=5
-  N_BLUE=4 N_WHITE=7 N_DARK=60 N_ORANGE=3 N_PINK=5
+case "$COLOR" in
+  24)  # truecolor: exact logo colors
+    N_GREEN='2;72;220;120' N_YELLOW='2;255;204;51' N_RED='2;255;85;85'
+    N_FIRE='2;255;62;40'   N_WINE='2;155;29;60'    N_SLATE='2;88;92;99'
+    N_EMBER='2;125;52;62'  N_DARK='2;50;53;58' ;;
+  256)
+    N_GREEN='5;78' N_YELLOW='5;220' N_RED='5;203'
+    N_FIRE='5;202' N_WINE='5;125'   N_SLATE='5;240'
+    N_EMBER='5;95' N_DARK='5;236' ;;
+  8)
+    N_GREEN=2 N_YELLOW=3 N_RED=1 N_FIRE=1 N_WINE=5 N_SLATE=60 N_EMBER=1 N_DARK=60 ;;
+esac
+if [ "$COLOR" = 8 ]; then
   _bg() { printf '%s[%sm' "$ESC" "$((40 + $1))"; }
   _fg() { printf '%s[%sm' "$ESC" "$((30 + $1))"; }
+elif [ "$COLOR" != 0 ]; then
+  _bg() { printf '%s[48;%sm' "$ESC" "$1"; }
+  _fg() { printf '%s[38;%sm' "$ESC" "$1"; }
 fi
-for _n in GREEN CYAN YELLOW RED MAGENTA BLUE WHITE DARK ORANGE PINK; do
+for _n in GREEN YELLOW RED FIRE WINE SLATE EMBER DARK; do
   if [ "$COLOR" = 0 ]; then
     eval "BG_$_n='' FG_$_n=''"
   else
@@ -90,14 +102,16 @@ for _n in GREEN CYAN YELLOW RED MAGENTA BLUE WHITE DARK ORANGE PINK; do
   fi
 done
 
-# px <NAME>  - print one square pixel (two background-colored cells).
-# NONE = transparent. Without color it falls back to plain ASCII.
+# px <NAME> - print one square pixel (two background-colored cells).
+# NONE = transparent. Without color it falls back to plain ASCII shading.
 px() {
   if [ "$1" = NONE ]; then printf '  '; return 0; fi
   if [ "$COLOR" = 0 ]; then
     case "$1" in
       DARK)  printf '..' ;;
-      WHITE) printf '  ' ;;   # negative space keeps the logo's "M" readable
+      SLATE) printf '::' ;;
+      EMBER) printf '++' ;;
+      WINE)  printf '%s' '%%' ;;
       *)     printf '##' ;;
     esac
     return 0
@@ -106,13 +120,13 @@ px() {
   printf '%s  %s' "$_b" "$RESET"
 }
 
-# px_ch <char> - sprite alphabet: . none, g green, c cyan, y yellow, r red,
-#                m magenta, b blue, w white, d dark, o orange, p pink
+# px_ch <char> - sprite alphabet:
+#   . none   f fire   w wine   s slate   e ember   g green   y yellow   r red   d dark
 px_ch() {
   case "$1" in
-    .) px NONE ;;    g) px GREEN ;;  c) px CYAN ;;   y) px YELLOW ;;
-    r) px RED ;;     m) px MAGENTA ;; b) px BLUE ;;  w) px WHITE ;;
-    d) px DARK ;;    o) px ORANGE ;; p) px PINK ;;
+    .) px NONE ;;   f) px FIRE ;;    w) px WINE ;;   s) px SLATE ;;
+    e) px EMBER ;;  g) px GREEN ;;   y) px YELLOW ;; r) px RED ;;
+    d) px DARK ;;
     *) px NONE ;;
   esac
 }
@@ -133,7 +147,7 @@ icon() {
 }
 
 # ---- output helpers (stderr only, so piping stays clean) ----------------------
-step() { { icon CYAN '>'; printf ' %s\n' "$*"; } >&2; }
+step() { { icon SLATE '>'; printf ' %s\n' "$*"; } >&2; }
 ok()   { { icon GREEN '+'; printf ' %s\n' "$*"; } >&2; }
 warn() { { icon YELLOW '!'; printf ' %s\n' "$*"; } >&2; }
 die()  { { icon RED 'x'; printf ' %sMozhi: %s%s\n' "$FG_RED" "$*" "$RESET"; } >&2; exit 1; }
@@ -141,8 +155,11 @@ die()  { { icon RED 'x'; printf ' %sMozhi: %s%s\n' "$FG_RED" "$*" "$RESET"; } >&
 usage() {
   cat <<'EOF'
 Mozhi installer - pixel edition
+Created by CrossberryWeb - https://crossberry.vercel.app
 
 Usage: curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh -s -- [options]
+
+Installs `mozhi` and a short `mz` command (mozhi --version == mz --version).
 
 Options:
   --version vX.Y.Z   pin a release (default: latest)
@@ -150,7 +167,8 @@ Options:
   --prefix DIR       install into DIR/bin (overrides --system)
   --with-tui         also install the mozhi-tui companion binary
   --add-path         append the install dir to shell profile files (opt-in)
-  --uninstall        remove installed mozhi binaries
+  --no-mz            do not install the `mz` shortcut
+  --uninstall        remove installed mozhi binaries (and the mz shortcut)
   --no-anim          turn off animations (colors and icons stay)
   --no-banner        skip the pixel logo banner
   -h, --help         show this help
@@ -160,8 +178,21 @@ Environment: MOZHI_VERSION, MOZHI_INSTALL_DIR, MOZHI_RELEASE_BASE,
 EOF
 }
 
+# mz_is_ours <dir> - true when <dir>/mz is Mozhi's own shortcut (a symlink to
+# mozhi, or a byte-identical copy), so we never touch an unrelated `mz` tool.
+mz_is_ours() {
+  _md="$1"
+  if [ -L "$_md/mz" ]; then
+    case "$(readlink "$_md/mz" 2>/dev/null || true)" in
+      mozhi|*/mozhi) return 0 ;;
+    esac
+    return 1
+  fi
+  [ -f "$_md/mz" ] && [ -f "$_md/mozhi" ] && cmp -s "$_md/mz" "$_md/mozhi"
+}
+
 # ---- flags ------------------------------------------------------------------
-DO_TUI=0 DO_SYSTEM=0 DO_ADDPATH=0 DO_UNINSTALL=0 PREFIX='' WANT_VERSION=''
+DO_TUI=0 DO_SYSTEM=0 DO_ADDPATH=0 DO_UNINSTALL=0 DO_ALIAS=1 PREFIX='' WANT_VERSION=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --version)   [ $# -ge 2 ] || die "--version needs a value"; WANT_VERSION="$2"; shift 2 ;;
@@ -171,6 +202,7 @@ while [ $# -gt 0 ]; do
     --prefix=*)  PREFIX="${1#--prefix=}"; shift ;;
     --with-tui)  DO_TUI=1; shift ;;
     --add-path)  DO_ADDPATH=1; shift ;;
+    --no-mz)     DO_ALIAS=0; shift ;;
     --uninstall) DO_UNINSTALL=1; shift ;;
     --no-anim)   ANIM=0; shift ;;
     --no-banner) SHOW_BANNER=0; shift ;;
@@ -274,6 +306,8 @@ esac
 if [ "$DO_UNINSTALL" = 1 ]; then
   for d in "${MOZHI_INSTALL_DIR:-}" "$HOME/.local/bin" /usr/local/bin; do
     [ -n "$d" ] || continue
+    # the mz shortcut goes first (its ownership check compares it with mozhi)
+    if mz_is_ours "$d"; then rm -f "$d/mz" && ok "removed $d/mz"; fi
     for f in "$d/mozhi" "$d/mozhi-tui"; do
       if [ -f "$f" ]; then rm -f "$f" && ok "removed $f"; fi
     done
@@ -292,30 +326,34 @@ else
   INSTALL_DIR="$HOME/.local/bin"
 fi
 
-# ---- pixel logo banner (animated: the logo is revealed row by row) -------------
+# ---- pixel logo banner: the Crossberry "CB" mark, revealed row by row ----------
 banner() {
   if [ "$SHOW_BANNER" != 1 ]; then return 0; fi
   printf '\n' >&2
   _bi=0
-  while [ "$_bi" -lt 9 ]; do
+  while [ "$_bi" -lt 11 ]; do
     {
       printf '   '
       case "$_bi" in
-        0) row '.ccccccc.' ;;
-        1) row 'ccccccccc'
-           printf '   %s%sMozhi%s installer' "$BOLD" "$FG_CYAN" "$RESET" ;;
-        2) row 'ccwcccwcc'
-           printf '   %sfast, checksum-verified, fail-closed%s' "$DIM" "$RESET" ;;
-        3) row 'bbwwbwwbb' ;;
-        4) row 'bbwbwbwbb'
-           printf '   %splatform%s  %s / %s%s' "$FG_BLUE" "$RESET" "$OS_NAME" "$ARCH_TAG" "${LIBC_TAG:+ ($LIBC_TAG)}" ;;
-        5) row 'mmwmmmwmm'
-           printf '   %sasset%s     %s' "$FG_MAGENTA" "$RESET" "$PRIMARY_ASSET" ;;
-        6) row 'mmwmmmwmm'
-           printf '   %sinstall%s   %s' "$FG_MAGENTA" "$RESET" "$INSTALL_DIR" ;;
-        7) row 'ppppppppp'
-           printf '   %srelease%s   %s' "$FG_PINK" "$RESET" "${VERSION:-latest}" ;;
-        8) row '.ppppppp.' ;;
+        0)  row '...fff.www..' ;;
+        1)  row '..ffff.wwww.'
+            printf '   %s%sMozhi%s installer' "$BOLD" "$FG_FIRE" "$RESET" ;;
+        2)  row '.fff.....ww.'
+            printf '   %sfast, checksum-verified, fail-closed%s' "$DIM" "$RESET" ;;
+        3)  row 'fff......ww.' ;;
+        4)  row 'ff.....wwww.'
+            printf '   %s%-11s%s%s' "$FG_FIRE" 'created by' "$RESET" 'CrossberryWeb' ;;
+        5)  row 'ff.....eees.'
+            printf '   %s%-11s%s%s' "$FG_FIRE" 'website' "$RESET" "$SITE" ;;
+        6)  row 'ff........ss' ;;
+        7)  row 'ff........ss'
+            printf '   %s%-11s%s%s / %s%s' "$FG_SLATE" 'platform' "$RESET" "$OS_NAME" "$ARCH_TAG" "${LIBC_TAG:+ ($LIBC_TAG)}" ;;
+        8)  row '.fff......ss'
+            printf '   %s%-11s%s%s' "$FG_SLATE" 'asset' "$RESET" "$PRIMARY_ASSET" ;;
+        9)  row '..fffeessss.'
+            printf '   %s%-11s%s%s' "$FG_SLATE" 'install' "$RESET" "$INSTALL_DIR" ;;
+        10) row '...ffeesss..'
+            printf '   %s%-11s%s%s' "$FG_SLATE" 'release' "$RESET" "${VERSION:-latest}" ;;
       esac
       printf '\n'
     } >&2
@@ -342,8 +380,13 @@ success_panel() {
         3) row 'gg..gg..'
            if [ -n "$_v1" ]; then printf '   %s%s%s' "$DIM" "$_v1" "$RESET"; fi ;;
         4) row '.gggg...'
-           printf '   try:  %smozhi --version%s' "$BOLD" "$RESET" ;;
-        5) row '..gg....' ;;
+           if [ "$MZ_OK" = 1 ]; then
+             printf '   try:  %smozhi --version%s  or  %smz --version%s' "$BOLD" "$RESET" "$BOLD" "$RESET"
+           else
+             printf '   try:  %smozhi --version%s' "$BOLD" "$RESET"
+           fi ;;
+        5) row '..gg....'
+           printf '   %sby CrossberryWeb - %s%s' "$DIM" "$SITE" "$RESET" ;;
       esac
       printf '\n'
     } >&2
@@ -381,7 +424,7 @@ human_size() {
   fi
 }
 
-# scan_frame <tick> - a 12-pixel bar with a bouncing cyan/blue/magenta comet
+# scan_frame <tick> - a 12-pixel bar with a bouncing fire -> ember -> wine comet
 scan_frame() {
   _st=$(( $1 % 22 ))
   if [ "$_st" -lt 12 ]; then _sp=$_st; else _sp=$((22 - _st)); fi
@@ -390,9 +433,9 @@ scan_frame() {
     _sd=$(( _sk - _sp ))
     if [ "$_sd" -lt 0 ]; then _sd=$(( -_sd )); fi
     case "$_sd" in
-      0) px CYAN ;;
-      1) px BLUE ;;
-      2) px MAGENTA ;;
+      0) px FIRE ;;
+      1) px EMBER ;;
+      2) px WINE ;;
       *) px DARK ;;
     esac
     _sk=$((_sk + 1))
@@ -538,6 +581,14 @@ if [ ! -w "$INSTALL_DIR" ]; then
   die "$INSTALL_DIR is not writable. Re-run with --prefix \"\$HOME/.local/bin\" or use sudo for --system."
 fi
 chmod 755 "$BIN_PATH"
+
+# Is there already an `mz` here, and is it ours? (checked before mozhi is replaced)
+MZ_STATE=none MZ_OK=0 MZ_PRESENT=0 MZ_OURS=0
+if [ -e "$INSTALL_DIR/mz" ] || [ -L "$INSTALL_DIR/mz" ]; then
+  MZ_PRESENT=1
+  if mz_is_ours "$INSTALL_DIR"; then MZ_OURS=1; fi
+fi
+
 if [ -f "$INSTALL_DIR/mozhi" ] || [ -L "$INSTALL_DIR/mozhi" ]; then
   step "Replacing existing mozhi in $INSTALL_DIR..."
 fi
@@ -547,6 +598,25 @@ if [ -n "${TUI_PATH:-}" ]; then
   chmod 755 "$TUI_PATH"
   mv -f "$TUI_PATH" "$INSTALL_DIR/mozhi-tui" || cp "$TUI_PATH" "$INSTALL_DIR/mozhi-tui"
   ok "Installed $INSTALL_DIR/mozhi-tui"
+fi
+
+# the short `mz` command: a symlink to mozhi (a plain copy where symlinks fail)
+if [ "$DO_ALIAS" = 1 ]; then
+  if [ "$MZ_PRESENT" = 1 ] && [ "$MZ_OURS" != 1 ]; then
+    warn "$INSTALL_DIR/mz already exists and is not Mozhi - left untouched (no mz shortcut)."
+  else
+    rm -f "$INSTALL_DIR/mz"
+    if ln -s mozhi "$INSTALL_DIR/mz" 2>/dev/null; then
+      MZ_STATE=link
+    elif cp "$INSTALL_DIR/mozhi" "$INSTALL_DIR/mz" 2>/dev/null; then
+      MZ_STATE=copy
+    fi
+    if [ "$MZ_STATE" = none ]; then
+      warn "could not create the mz shortcut; use mozhi instead."
+    else
+      ok "Installed $INSTALL_DIR/mz  ${DIM}(short for mozhi)${RESET}"
+    fi
+  fi
 fi
 
 # ---- PATH guidance -------------------------------------------------------------------
@@ -564,6 +634,12 @@ case ":$PATH:" in
       done
     fi ;;
 esac
+if [ "$MZ_STATE" != none ]; then
+  _other=$(command -v mz 2>/dev/null || true)
+  if [ -n "$_other" ] && [ "$_other" != "$INSTALL_DIR/mz" ]; then
+    warn "another 'mz' is already on your PATH ($_other); the one listed first in PATH wins."
+  fi
+fi
 
 # ---- smoke test ------------------------------------------------------------------------
 step "Smoke test: mozhi --version"
@@ -581,10 +657,36 @@ else
   fi
 fi
 
+# mz must behave exactly like mozhi (mz --version)
+if [ "$SMOKE_OK" = 1 ] && [ "$MZ_STATE" != none ]; then
+  if "$INSTALL_DIR/mz" --version >/dev/null 2>&1; then
+    MZ_OK=1
+  elif [ "$MZ_STATE" = link ]; then
+    # some builds dislike being started through a symlink: use a plain copy
+    rm -f "$INSTALL_DIR/mz"
+    if cp "$INSTALL_DIR/mozhi" "$INSTALL_DIR/mz" 2>/dev/null \
+       && "$INSTALL_DIR/mz" --version >/dev/null 2>&1; then
+      MZ_OK=1 MZ_STATE=copy
+    fi
+  fi
+  if [ "$MZ_OK" = 1 ]; then
+    ok "mz works too: $INSTALL_DIR/mz --version"
+  else
+    rm -f "$INSTALL_DIR/mz"
+    MZ_STATE=none
+    warn "the mz shortcut did not run, so it was removed. Use mozhi."
+  fi
+fi
+
 # ---- finish ----------------------------------------------------------------------------------
 if [ "$SMOKE_OK" = 1 ] && [ "$SHOW_BANNER" = 1 ]; then
   success_panel
 else
   if [ "$SMOKE_OK" = 1 ] && [ -n "$VER_OUT" ]; then printf '%s\n' "$VER_OUT" >&2; fi
-  printf '%s\n' "${BOLD}  Done. Try:  mozhi --version${RESET}" >&2
+  if [ "$MZ_OK" = 1 ]; then
+    printf '%s\n' "${BOLD}  Done. Try:  mozhi --version   or   mz --version${RESET}" >&2
+  else
+    printf '%s\n' "${BOLD}  Done. Try:  mozhi --version${RESET}" >&2
+  fi
+  printf '%s\n' "${DIM}  Created by CrossberryWeb - ${SITE}${RESET}" >&2
 fi
