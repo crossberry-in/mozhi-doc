@@ -1,137 +1,192 @@
-# Mozhi Docs
+# Mozhi
 
-The official documentation site for **Mozhi**, built with **Next.js 16**, React, and a Markdown-driven, Docus-inspired three-column layout.
+**Mozhi (மொழி)** is a programming language built around a simple idea: code should be easy to read, write, and understand.
 
-This repository contains the documentation website and release installer—not the Mozhi compiler source code. The requested Docus default starter is Nuxt-based; this project implements a similar documentation experience in Next.js and does not use the Docus runtime.
+This README is a language user guide. It covers installing Mozhi, writing programs, using the CLI, and understanding the current execution engines.
 
 ## Install Mozhi
 
-The installer detects the operating system, libc, and CPU architecture; resolves the latest GitHub release; verifies the downloaded binary with the release's SHA-256 checksum; installs it; and runs a smoke test.
-
-**Recommended installer URL:**
+Install the latest published release:
 
 ```sh
 curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh
 ```
 
-**GitHub fallback:**
+GitHub installer alternative:
 
 ```sh
 curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 ```
 
-The custom-domain URL requires `mozhi-doc.enzonic.dev` to be attached to the deployed documentation site. Both URLs are intended to serve the canonical root `install.sh`.
+The installer detects the operating system, libc, and CPU architecture, verifies the downloaded binary with SHA-256 checksums, and installs `mozhi` and the `mz` shortcut into `~/.local/bin` by default.
 
-By default, the installer places `mozhi` and the `mz` shortcut in `~/.local/bin`. It supports Linux, macOS, and Windows/MSYS environments for supported x86_64 and ARM64 assets. Linux builds are selected for glibc or musl. Use `--help` to see all options.
-
-Examples:
+After installation, open a new terminal or refresh your shell command lookup:
 
 ```sh
-# Pin a release
-curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh -s -- --version vX.Y.Z
-
-# Also install the TUI companion, when published for your platform
-curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh -s -- --with-tui
-
-# Install system-wide (requires suitable permissions)
-curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh -s -- --system
-
-# Verify the commands
 hash -r
-mozhi --version
 mz --version
+mozhi --version
 ```
 
-The installer never runs a repository-provided install hook. It downloads the executable and checksum file, rejects missing or mismatched checksums, and smoke-tests the installed binary.
+If the command is not found, ensure `$HOME/.local/bin` is in your `PATH`.
 
-### Keep the public installer synchronized
+## Your first program
 
-The canonical installer is `install.sh` at the repository root. Do not edit `public/install.sh` independently. The sync script copies the root file to the public directory:
+Create a file named `hello.mz`:
+
+```mozhi
+echo("Hello, world!")
+
+let answer = 6 * 7
+echo(answer)
+```
+
+Run it:
 
 ```sh
-npm run sync
+mz hello.mz
 ```
 
-The `prebuild` lifecycle runs this synchronization automatically before a production build.
+You can use `mozhi` instead of `mz` if that is the command available in your installation.
 
-## Documentation
+Expected output:
 
-Documentation pages are Markdown files in `content/` and are discovered automatically.
+```text
+Hello, world!
+42
+```
 
-- [Installation](content/installation.md)
-- [Imports and modules](content/imports.md)
-- [Package manager](content/package-manager.md)
-- [Native toolchain](content/native-toolchain.md)
-- [Quick start](content/quick-start.md)
+## Variables and values
 
-The package-manager and imports guides clearly distinguish planned workflows from implemented CLI/compiler features. In particular, do not advertise `mz install`, Git package installation, or native imports as available unless the relevant release implements and tests them.
+Use `let` to declare a variable:
 
-## Develop locally
+```mozhi
+let width = 12
+let height = 8
+let area = width * height
 
-Requires Node.js 22 and npm.
+echo(area)
+```
+
+The current experimental native scalar baseline includes:
+
+- **Number** — numeric values and scalar arithmetic.
+- **Bool** — boolean values.
+- **String** — literal strings, including printing a string literal.
+
+Example arithmetic:
+
+```mozhi
+let subtotal = 20 + 5
+let doubled = subtotal * 2
+let average = (10 + 20) / 2
+
+echo(doubled)
+echo(average)
+```
+
+Use parentheses to make the intended order of calculations clear. Exact overflow, division, and numeric edge-case behavior may depend on the execution engine and release.
+
+## Functions
+
+Define a function with `fn`, parameters, braces, and `return`:
+
+```mozhi
+fn add(a, b) {
+    return a + b
+}
+
+echo(add(3, 4))
+```
+
+A function can call another function:
+
+```mozhi
+fn square(n) {
+    return n * n
+}
+
+fn sum_of_squares(a, b) {
+    return square(a) + square(b)
+}
+
+echo(sum_of_squares(3, 4))
+```
+
+Function bodies use braces. Do not put a Python-style colon after the parameter list.
+
+## Run source from stdin
+
+The experimental native 3.11.0 CLI supports reading source from standard input:
 
 ```sh
-npm ci
-npm run dev
+mz - <<'MZ'
+echo("Hello from stdin")
+let answer = 21 * 2
+echo(answer)
+MZ
 ```
 
-Open http://localhost:3000. The development server binds to `0.0.0.0` for hosted previews.
-
-## Test and build
+You can also pipe a file:
 
 ```sh
-npm test
-npm run build
+cat program.mz | mz -
+mz - < program.mz
 ```
 
-The site uses Next.js static export. Production files are written to `out/`; no application server, database, credentials, or external API calls are required to build or serve the documentation. Serve `out/` with any static web server. `next start` does not serve static exports.
+The native stdin source must be valid UTF-8 and fit within the 1 MiB source limit.
 
-## Deploy to Netlify
+## MZX portable workflow
 
-Connect this repository in Netlify and select the deploy branch. `netlify.toml` configures:
+For a toolchain version that supports the portable MZX commands, the workflow is:
 
-- Base directory: repository root (leave blank).
-- Build command: `npm run build`.
-- Publish directory: `out`.
-- Node.js version: 22.
+```sh
+# Build a portable MZX artifact
+mz build app.mz --format mzx --mode portable -o app.mzx
 
-If the site previously used `site/` as its base directory, clear that override in Netlify's UI. No API keys or Netlify plugins are required for this static export. A Git push triggers a deployment only when the repository and branch are configured in Netlify. Repository configuration alone does not create or publish a Netlify site.
+# Inspect and verify the artifact
+mz inspect app.mzx
+mz verify app.mzx
 
-The custom installer domain must also be configured as a domain/alias for the same deployed site. The static export must contain `/install.sh`, generated from `public/install.sh`.
+# Run the portable artifact
+mz app.mzx
 
-Optionally set `NEXT_PUBLIC_DOCS_BRANCH` to the branch used by “Edit this page” links (defaults to `main`).
+# Build a native executable from the artifact
+mz build app.mzx --format bin --mode native -o app
 
-## Add or edit documentation
-
-Create or update a Markdown file in `content/` with frontmatter:
-
-```yaml
----
-title: Your page
-description: A short introduction.
-section: Getting started
-icon: book
-order: 10
----
+# Run the executable
+./app
 ```
 
-The filename determines the URL. For example, `content/installation.md` becomes `/docs/installation/`. `introduction.md` is also the homepage. Supported sections are defined in `lib/docs.mjs`.
+MZX format and ABI compatibility depend on the producing and consuming toolchain. Inspect and verify artifacts before relying on them across versions or platforms.
 
-Navigation, full-text search, headings, and previous/next links are generated from the content. Raw HTML in Markdown is not executed.
+## Imports and packages
 
-## Features
+A complete module and package workflow is a planned part of Mozhi's development.
 
-- Responsive three-column documentation layout and collapsible sidebar sections.
-- Client-side full-text search with Ctrl/Cmd+K, arrow keys, and Enter.
-- Persistent light/dark mode and local page-helpfulness preferences.
-- Markdown and GFM tables, syntax highlighting, and code-copy buttons.
-- Per-page outlines, edit links, feedback links, and previous/next navigation.
-- Static export and automated documentation/build checks.
+The experimental native 3.11.0 toolchain does **not** currently establish local imports, remote Git package installation, or package imports as supported features. Do not assume commands such as `mz install` or `mz pkg add` are available in your installed release. Check that release's CLI help and documentation before using them.
 
-Helpfulness votes stay in the visitor's browser; no analytics or server-side feedback collection is implied. Negative feedback links to GitHub issues.
+The intended package design includes Git sources, version tags or pinned commits, a manifest, a lock file, and a local package cache. Fetching a dependency should be explicit; importing a module should not silently access the network.
 
-## Toolchain and documentation accuracy
+## Know your execution engine
 
-The experimental native **3.11.0** toolchain is distinct from the historical npm interpreter (**3.1.1**). Their capabilities and release assets are not interchangeable. The native toolchain documentation describes its experimental scalar scope; the imports and package-manager pages describe design goals and current limitations rather than promising unsupported commands.
+Mozhi has distinct execution environments:
 
-Check the relevant release notes and CLI help for the exact capabilities of the version you install.
+- **Experimental native 3.11.0:** a limited scalar implementation using a compiler, typed MIR, verification, and native execution pipeline.
+- **Historical interpreter releases:** a separate runtime with a different feature set. Features shown in legacy interpreter examples are not automatically supported by the native compiler.
+
+The native scalar baseline does not establish support for general arrays, objects, first-class null, dynamic strings, imports, exceptions, filesystem APIs, subprocesses, HTTP, or JSON. Closures, callbacks, dynamic dispatch, default arguments, and variadic functions are also not established native 3.11.0 capabilities.
+
+Unsupported features should produce clear errors. Do not assume the compiler silently switches to another runtime.
+
+## Learn more
+
+- [Mozhi documentation](https://mozhi-doc.enzonic.dev/)
+- [Installation guide](https://mozhi-doc.enzonic.dev/docs/installation/)
+- [Quick start](https://mozhi-doc.enzonic.dev/docs/quick-start/)
+- [Variables and values](https://mozhi-doc.enzonic.dev/docs/variables/)
+- [Functions](https://mozhi-doc.enzonic.dev/docs/functions/)
+- [Native toolchain](https://mozhi-doc.enzonic.dev/docs/native-toolchain/)
+- [Imports and modules](https://mozhi-doc.enzonic.dev/docs/imports/)
+- [Package manager](https://mozhi-doc.enzonic.dev/docs/package-manager/)
+- [Roadmap](https://mozhi-doc.enzonic.dev/docs/roadmap/)
