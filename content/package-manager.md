@@ -2,8 +2,8 @@
 title: Package manager
 description: Package sources, Git-based installation, and package publishing workflow.
 section: Development
-icon: package
-order: 10
+icon: git
+order: 12
 ---
 Mozhi package management is being developed as a layer around the language's module system. The documentation distinguishes the desired workflow from commands that are already present in a released CLI.
 
