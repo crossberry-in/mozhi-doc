@@ -3,6 +3,7 @@
 # Mozhi installer - pixel edition.
 # Mozhi is created by CrossberryWeb - https://crossberry.vercel.app (official)
 #
+#   curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh
 #   curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 #
 # What it does:
@@ -157,7 +158,8 @@ usage() {
 Mozhi installer - pixel edition
 Created by CrossberryWeb - https://crossberry.vercel.app
 
-Usage: curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh -s -- [options]
+Usage: curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh -s -- [options]
+   or: curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh -s -- [options]
 
 Installs `mozhi` and a short `mz` command (mozhi --version == mz --version).
 
