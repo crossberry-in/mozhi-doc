@@ -13,5 +13,5 @@ export const metadata = {
   icons: { icon: `${basePath}/icon.svg` },
 };
 export default function RootLayout({ children }) {
-  return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: `try{document.documentElement.dataset.theme=localStorage.getItem('mozhi-theme')||'dark'}catch{}` }} /></head><body className={notoTamil.variable}><DocsShell docs={getDocs()} sections={sections}>{children}</DocsShell></body></html>;
+  return <html lang="en" data-theme="dark" suppressHydrationWarning className={notoTamil.variable}><head><script dangerouslySetInnerHTML={{ __html: `try{document.documentElement.dataset.theme=localStorage.getItem('mozhi-theme')||'dark'}catch{}` }} /></head><body><DocsShell docs={getDocs()} sections={sections}>{children}</DocsShell></body></html>;
 }
