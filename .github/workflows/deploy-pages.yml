@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -33,6 +35,16 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate health and commit activity JSON
+        env:
+          MOZHI_READ_TOKEN: ${{ secrets.MOZHI_READ_TOKEN }}
+        run: python3 scripts/update-activity.py
 
       - name: Build static site
         run: npm run build
