@@ -398,6 +398,7 @@ banner
 TMPDIR_MZ=$(mktemp -d 2>/dev/null || mktemp -d -t mozhi)
 JOB_RC="$TMPDIR_MZ/.job.rc"
 JOB_OUT="$TMPDIR_MZ/.job.out"
+JOB_ERR="$TMPDIR_MZ/.job.err"
 JOB_PID=''
 cleanup() {
   if [ -n "${JOB_PID:-}" ]; then kill "$JOB_PID" 2>/dev/null || true; fi
@@ -472,24 +473,35 @@ spin_wait() {
   done
   printf '\r%s[2K%s[?25h' "$ESC" "$ESC" >&2
 }
+# job_error - show the last error line of a failed background job, dimmed
+job_error() {
+  [ -s "$JOB_ERR" ] || return 0
+  _je=$(tail -n 1 "$JOB_ERR" 2>/dev/null | tr -d '\r')
+  [ -n "$_je" ] || return 0
+  _jw=$(( $(term_cols) - 6 ))
+  if [ "$_jw" -lt 20 ]; then _jw=20; fi
+  printf '     %s%s%s\n' "$DIM" "$(printf '%s' "$_je" | cut -c1-"$_jw")" "$RESET" >&2
+}
 # run_job <label> <progress-file|-> <command...>
-# Runs the command in the background (stdout -> $JOB_OUT) while the pixel
-# spinner plays, then returns the command's exit status. A marker file is used
-# instead of `kill -0` so it also works in shells that do not reap children.
+# Runs the command in the background (stdout -> $JOB_OUT, stderr -> $JOB_ERR)
+# while the pixel spinner plays, then returns the command's exit status. A
+# marker file is used instead of `kill -0` so it also works in shells that do
+# not reap children.
 run_job() {
   _jl="$1" _jf="$2"; shift 2
-  rm -f "$JOB_RC" "$JOB_RC.tmp" "$JOB_OUT"
+  rm -f "$JOB_RC" "$JOB_RC.tmp" "$JOB_OUT" "$JOB_ERR"
   (
     _r=1
     trap 'echo "$_r" >"$JOB_RC.tmp"; mv -f "$JOB_RC.tmp" "$JOB_RC"' EXIT
     if "$@" >"$JOB_OUT"; then _r=0; fi
     exit "$_r"
-  ) &
+  ) 2>"$JOB_ERR" &
   JOB_PID=$!
   spin_wait "$_jl" "$_jf"
   wait "$JOB_PID" 2>/dev/null || true
   JOB_PID=''
   _jrc=$(cat "$JOB_RC" 2>/dev/null || echo 1)
+  if [ "$_jrc" != 0 ]; then job_error; fi
   return "$_jrc"
 }
 # ---- release base URL -----------------------------------------------------------
