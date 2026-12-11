@@ -45,10 +45,8 @@ set -eu
 umask 022
 LC_ALL=C
 export LC_ALL
-
 REPO=crossberry-in/mozhi-doc
 SITE=https://crossberry.vercel.app
-
 # ---- terminal capabilities (stderr only, so piping stays clean) -------------
 COLOR=0 ANIM=0 SHOW_BANNER=0
 if [ -t 2 ] && [ "${TERM:-dumb}" != dumb ]; then
@@ -66,7 +64,6 @@ if [ -t 2 ] && [ "${TERM:-dumb}" != dumb ]; then
   fi
 fi
 if [ -n "${MOZHI_NO_BANNER:-}" ]; then SHOW_BANNER=0; fi
-
 # ---- Crossberry pixel palette (taken from the logo) ----------------------------
 #   FIRE  red-orange "C"      WINE  crimson "B" top
 #   SLATE grey "B" bottom     EMBER the fade between red and grey
@@ -102,7 +99,6 @@ for _n in GREEN YELLOW RED FIRE WINE SLATE EMBER DARK; do
     eval "BG_$_n=\$(_bg \"\$_v\") FG_$_n=\$(_fg \"\$_v\")"
   fi
 done
-
 # px <NAME> - print one square pixel (two background-colored cells).
 # NONE = transparent. Without color it falls back to plain ASCII shading.
 px() {
@@ -120,7 +116,6 @@ px() {
   eval "_b=\$BG_$1"
   printf '%s  %s' "$_b" "$RESET"
 }
-
 # px_ch <char> - sprite alphabet:
 #   . none   f fire   w wine   s slate   e ember   g green   y yellow   r red   d dark
 px_ch() {
@@ -131,7 +126,6 @@ px_ch() {
     *) px NONE ;;
   esac
 }
-
 # row <string> - render one row of pixel art
 row() {
   _s="$1"
@@ -141,28 +135,22 @@ row() {
     px_ch "$_ch"
   done
 }
-
 # icon <NAME> <ascii-fallback> - small pixel bullet used by the status lines
 icon() {
   if [ "$COLOR" = 0 ]; then printf ' %s' "$2"; else printf ' '; px "$1"; fi
 }
-
 # ---- output helpers (stderr only, so piping stays clean) ----------------------
 step() { { icon SLATE '>'; printf ' %s\n' "$*"; } >&2; }
 ok()   { { icon GREEN '+'; printf ' %s\n' "$*"; } >&2; }
 warn() { { icon YELLOW '!'; printf ' %s\n' "$*"; } >&2; }
 die()  { { icon RED 'x'; printf ' %sMozhi: %s%s\n' "$FG_RED" "$*" "$RESET"; } >&2; exit 1; }
-
 usage() {
   cat <<'EOF'
 Mozhi installer - pixel edition
 Created by CrossberryWeb - https://crossberry.vercel.app
-
 Usage: curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh -s -- [options]
    or: curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh -s -- [options]
-
 Installs `mozhi` and a short `mz` command (mozhi --version == mz --version).
-
 Options:
   --version vX.Y.Z   pin a release (default: latest)
   --system           install into /usr/local/bin instead of ~/.local/bin
@@ -174,12 +162,10 @@ Options:
   --no-anim          turn off animations (colors and icons stay)
   --no-banner        skip the pixel logo banner
   -h, --help         show this help
-
 Environment: MOZHI_VERSION, MOZHI_INSTALL_DIR, MOZHI_RELEASE_BASE,
              MOZHI_NO_ANIM, MOZHI_NO_BANNER, NO_COLOR
 EOF
 }
-
 # mz_is_ours <dir> - true when <dir>/mz is Mozhi's own shortcut (a symlink to
 # mozhi, or a byte-identical copy), so we never touch an unrelated `mz` tool.
 mz_is_ours() {
@@ -192,7 +178,6 @@ mz_is_ours() {
   fi
   [ -f "$_md/mz" ] && [ -f "$_md/mozhi" ] && cmp -s "$_md/mz" "$_md/mozhi"
 }
-
 # mozhi_probe <file> - true when <file> runs and announces itself as Mozhi
 # (e.g. "Mozhi 3.13.0"); that line is left in $PROBE_VER. Only the file's own
 # --version is run, with no input.
@@ -205,7 +190,6 @@ mozhi_probe() {
   esac
   return 1
 }
-
 # mz_is_mozhi <dir> - <dir>/mz is Mozhi's shortcut, an older Mozhi copy, or a
 # link to another Mozhi build. Anything else called `mz` is a different
 # program and is never touched.
@@ -214,7 +198,6 @@ mz_is_mozhi() {
   if [ -d "$1/mz" ]; then return 1; fi
   mozhi_probe "$1/mz"
 }
-
 # ---- flags ------------------------------------------------------------------
 DO_TUI=0 DO_SYSTEM=0 DO_ADDPATH=0 DO_UNINSTALL=0 DO_ALIAS=1 PREFIX='' WANT_VERSION=''
 while [ $# -gt 0 ]; do
@@ -235,7 +218,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 VERSION="${WANT_VERSION:-${MOZHI_VERSION:-}}"
-
 # ---- download tool ----------------------------------------------------------
 fetch() { # fetch <url> <outfile|-> : retries, fails non-zero on HTTP error
   _url="$1" _out="$2" _i=0
@@ -254,7 +236,6 @@ fetch() { # fetch <url> <outfile|-> : retries, fails non-zero on HTTP error
   done
   return 1
 }
-
 resolve_latest_tag() { # echoes e.g. v3.13.0 by following GitHub's redirect
   command -v curl >/dev/null 2>&1 || return 1
   _tag=$(curl -fsSI -o /dev/null -w '%{url_effective}' \
@@ -269,7 +250,6 @@ resolve_latest_tag() { # echoes e.g. v3.13.0 by following GitHub's redirect
   fi
   [ -n "${_tag:-}" ] && printf '%s\n' "$_tag"
 }
-
 # ---- platform auto-detection -------------------------------------------------
 OS_NAME=$(uname -s)
 ARCH=$(uname -m)
@@ -278,7 +258,6 @@ case "$ARCH" in
   aarch64|arm64|ARM64) ARCH_TAG=arm64 ;;
   *) die "unsupported CPU architecture: $ARCH (supported: x86_64, arm64)" ;;
 esac
-
 LIBC_TAG=''
 case "$OS_NAME" in
   Linux)
@@ -293,7 +272,6 @@ case "$OS_NAME" in
   MINGW*|MSYS*|CYGWIN*|Windows*) LIBC_TAG=windows ;;
   *) die "unsupported operating system: $OS_NAME (supported: Linux, macOS, Windows/MSYS)" ;;
 esac
-
 # asset name per platform, with a Linux fallback ladder:
 #   glibc build -> musl static build (runs on any Linux, including glibc hosts)
 PRIMARY_ASSET=''
@@ -325,7 +303,6 @@ case "${LIBC_TAG}-${ARCH_TAG}" in
     esac ;;
 esac
 [ -n "$PRIMARY_ASSET" ] || die "no Mozhi release asset for $OS_NAME/$ARCH_TAG"
-
 # ---- install location ---------------------------------------------------------
 if [ "$DO_UNINSTALL" = 1 ]; then
   for d in "${MOZHI_INSTALL_DIR:-}" "$HOME/.local/bin" /usr/local/bin; do
@@ -339,7 +316,6 @@ if [ "$DO_UNINSTALL" = 1 ]; then
   ok "Mozhi uninstalled. Shell PATH entries were left untouched."
   exit 0
 fi
-
 if [ -n "$PREFIX" ]; then
   INSTALL_DIR="$PREFIX/bin"
 elif [ -n "${MOZHI_INSTALL_DIR:-}" ]; then
@@ -349,7 +325,6 @@ elif [ "$DO_SYSTEM" = 1 ]; then
 else
   INSTALL_DIR="$HOME/.local/bin"
 fi
-
 # ---- pixel logo banner: the Crossberry "CB" mark, revealed row by row ----------
 banner() {
   if [ "$SHOW_BANNER" != 1 ]; then return 0; fi
@@ -386,7 +361,6 @@ banner() {
   done
   printf '\n' >&2
 }
-
 # ---- pixel success panel (check mark sprite) --------------------------------------
 success_panel() {
   _v1=$(printf '%s\n' "$VER_OUT" | head -n 1)
@@ -419,9 +393,7 @@ success_panel() {
   done
   printf '\n' >&2
 }
-
 banner
-
 # ---- temporary workspace + cleanup ----------------------------------------------------
 TMPDIR_MZ=$(mktemp -d 2>/dev/null || mktemp -d -t mozhi)
 JOB_RC="$TMPDIR_MZ/.job.rc"
@@ -435,7 +407,6 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
 # ---- animation engine ----------------------------------------------------------------------
 # human_size <file> - "812 KB" / "3.4 MB"
 human_size() {
@@ -447,7 +418,6 @@ human_size() {
     printf '%s KB' $((_hb / 1024))
   fi
 }
-
 # scan_frame <tick> - a 12-pixel bar with a bouncing fire -> ember -> wine comet
 scan_frame() {
   _st=$(( $1 % 22 ))
@@ -465,31 +435,43 @@ scan_frame() {
     _sk=$((_sk + 1))
   done
 }
-
+# term_cols - terminal width (falls back to 80)
+term_cols() {
+  _c=$(tput cols 2>/dev/null || true)
+  case "$_c" in
+    ''|*[!0-9]*) _c=${COLUMNS:-80} ;;
+  esac
+  case "$_c" in
+    ''|*[!0-9]*) _c=80 ;;
+  esac
+  printf '%s' "$_c"
+}
 # spin_wait <label> <progress-file|-> - animate until the background job is done
 spin_wait() {
   if [ "$ANIM" != 1 ]; then
     step "$1"
     return 0
   fi
+  # keep the whole line on ONE terminal row: 24 px cells + size + spacing = ~40
+  _max=$(( $(term_cols) - 40 ))
+  if [ "$_max" -lt 10 ]; then _max=10; fi
+  _lbl=$(printf '%s' "$1" | cut -c1-"$_max")
   _wn=0
   printf '%s[?25l' "$ESC" >&2   # hide the cursor while animating
   while [ ! -f "$JOB_RC" ]; do
     {
-      printf '\r '
+      printf '\r%s[2K ' "$ESC"          # go to column 0 and clear the line
       scan_frame "$_wn"
-      printf ' %s' "$1"
+      printf ' %s' "$_lbl"
       if [ "$2" != - ] && [ -f "$2" ]; then
         printf '  %s%s%s' "$DIM" "$(human_size "$2")" "$RESET"
       fi
-      printf '%s[K' "$ESC"
     } >&2
     sleep 0.08
     _wn=$((_wn + 1))
   done
-  printf '\r%s[K%s[?25h' "$ESC" "$ESC" >&2
+  printf '\r%s[2K%s[?25h' "$ESC" "$ESC" >&2
 }
-
 # run_job <label> <progress-file|-> <command...>
 # Runs the command in the background (stdout -> $JOB_OUT) while the pixel
 # spinner plays, then returns the command's exit status. A marker file is used
@@ -510,7 +492,6 @@ run_job() {
   _jrc=$(cat "$JOB_RC" 2>/dev/null || echo 1)
   return "$_jrc"
 }
-
 # ---- release base URL -----------------------------------------------------------
 if [ -n "${MOZHI_RELEASE_BASE:-}" ]; then
   BASE="${MOZHI_RELEASE_BASE%/}"
@@ -535,7 +516,6 @@ else
     warn "Could not resolve the release tag; using the latest/ endpoint."
   fi
 fi
-
 download_asset() { # download_asset <asset> <dest> : animated, fails non-zero
   if run_job "Downloading $1" "$2" fetch "${BASE}/$1" "$2"; then
     ok "Downloaded $1  ${DIM}$(human_size "$2")${RESET}"
@@ -543,14 +523,12 @@ download_asset() { # download_asset <asset> <dest> : animated, fails non-zero
     return 1
   fi
 }
-
 # ---- checksum verification (fail closed) -------------------------------------------
 sha_of() { # sha_of <file> -> hex digest
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
   elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
   else die "need 'sha256sum' or 'shasum' to verify the download"; fi
 }
-
 verify_checksum() { # verify_checksum <file> <asset-name>
   _f="$1" _name="$2"
   if [ ! -s "$TMPDIR_MZ/checksums-sha256.txt" ]; then
@@ -569,7 +547,6 @@ verify_checksum() { # verify_checksum <file> <asset-name>
   fi
   ok "Checksum verified"
 }
-
 # ---- download the interpreter -----------------------------------------------------
 BIN_PATH="$TMPDIR_MZ/mozhi"
 if ! download_asset "$PRIMARY_ASSET" "$BIN_PATH"; then
@@ -583,7 +560,6 @@ if ! download_asset "$PRIMARY_ASSET" "$BIN_PATH"; then
   fi
 fi
 verify_checksum "$BIN_PATH" "$PRIMARY_ASSET"
-
 # ---- optional TUI -----------------------------------------------------------------
 if [ "$DO_TUI" = 1 ]; then
   TUI_PATH="$TMPDIR_MZ/mozhi-tui"
@@ -596,7 +572,6 @@ if [ "$DO_TUI" = 1 ]; then
 else
   TUI_PATH=''
 fi
-
 # ---- install ------------------------------------------------------------------------
 if [ ! -d "$INSTALL_DIR" ]; then
   mkdir -p "$INSTALL_DIR" 2>/dev/null || die "cannot create $INSTALL_DIR (choose another location with --prefix)"
@@ -605,7 +580,6 @@ if [ ! -w "$INSTALL_DIR" ]; then
   die "$INSTALL_DIR is not writable. Re-run with --prefix \"\$HOME/.local/bin\" or use sudo for --system."
 fi
 chmod 755 "$BIN_PATH"
-
 # Is there already an `mz` here, and is it ours? (checked before mozhi is replaced)
 MZ_STATE=none MZ_OK=0 MZ_PRESENT=0 MZ_OURS=0 MZ_OLD=''
 if [ -e "$INSTALL_DIR/mz" ] || [ -L "$INSTALL_DIR/mz" ]; then
@@ -618,7 +592,6 @@ if [ -e "$INSTALL_DIR/mz" ] || [ -L "$INSTALL_DIR/mz" ]; then
     MZ_OURS=1 MZ_OLD="$PROBE_VER"
   fi
 fi
-
 if [ -f "$INSTALL_DIR/mozhi" ] || [ -L "$INSTALL_DIR/mozhi" ]; then
   step "Replacing existing mozhi in $INSTALL_DIR..."
 fi
@@ -629,7 +602,6 @@ if [ -n "${TUI_PATH:-}" ]; then
   mv -f "$TUI_PATH" "$INSTALL_DIR/mozhi-tui" || cp "$TUI_PATH" "$INSTALL_DIR/mozhi-tui"
   ok "Installed $INSTALL_DIR/mozhi-tui"
 fi
-
 # the short `mz` command: a symlink to mozhi (a plain copy where symlinks fail)
 if [ "$DO_ALIAS" = 1 ]; then
   if [ "$MZ_PRESENT" = 1 ] && [ "$MZ_OURS" != 1 ]; then
@@ -652,7 +624,6 @@ if [ "$DO_ALIAS" = 1 ]; then
     fi
   fi
 fi
-
 # ---- PATH guidance -------------------------------------------------------------------
 case ":$PATH:" in
   *":$INSTALL_DIR:"*) ;;
@@ -674,7 +645,6 @@ if [ "$MZ_STATE" != none ]; then
     warn "another 'mz' is already on your PATH ($_other); the one listed first in PATH wins."
   fi
 fi
-
 # ---- smoke test ------------------------------------------------------------------------
 step "Smoke test: mozhi --version"
 SMOKE_OK=0 VER_OUT=''
@@ -690,7 +660,6 @@ else
     die "the installed binary failed to run - please report the issue at https://github.com/${REPO}/issues"
   fi
 fi
-
 # mz must behave exactly like mozhi (mz --version)
 if [ "$SMOKE_OK" = 1 ] && [ "$MZ_STATE" != none ]; then
   if "$INSTALL_DIR/mz" --version >/dev/null 2>&1; then
@@ -711,7 +680,6 @@ if [ "$SMOKE_OK" = 1 ] && [ "$MZ_STATE" != none ]; then
     warn "the mz shortcut did not run, so it was removed. Use mozhi."
   fi
 fi
-
 # ---- finish ----------------------------------------------------------------------------------
 if [ "$SMOKE_OK" = 1 ] && [ "$SHOW_BANNER" = 1 ]; then
   success_panel
