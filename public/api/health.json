@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "service": "mozhi-docs-activity",
+  "runtime": "Python / GitHub Actions",
+  "generated_at": null,
+  "sources_checked": 0,
+  "sources_available": 0,
+  "partial": true
+}
