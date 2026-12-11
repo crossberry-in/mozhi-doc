@@ -9,7 +9,7 @@ This README is a language user guide. It covers installing Mozhi, writing progra
 Install the latest published release:
 
 ```sh
-curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh
+curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh
 ```
 
 GitHub installer alternative:
@@ -181,15 +181,15 @@ Unsupported features should produce clear errors. Do not assume the compiler sil
 
 ## Learn more
 
-- [Mozhi documentation](https://mozhi-doc.enzonic.dev/)
-- [Installation guide](https://mozhi-doc.enzonic.dev/docs/installation/)
-- [Quick start](https://mozhi-doc.enzonic.dev/docs/quick-start/)
-- [Variables and values](https://mozhi-doc.enzonic.dev/docs/variables/)
-- [Functions](https://mozhi-doc.enzonic.dev/docs/functions/)
-- [Native toolchain](https://mozhi-doc.enzonic.dev/docs/native-toolchain/)
-- [Imports and modules](https://mozhi-doc.enzonic.dev/docs/imports/)
-- [Package manager](https://mozhi-doc.enzonic.dev/docs/package-manager/)
-- [Roadmap](https://mozhi-doc.enzonic.dev/docs/roadmap/)
+- [Mozhi documentation](https://crossberry-in.github.io/mozhi-doc/)
+- [Installation guide](https://crossberry-in.github.io/mozhi-doc/docs/installation/)
+- [Quick start](https://crossberry-in.github.io/mozhi-doc/docs/quick-start/)
+- [Variables and values](https://crossberry-in.github.io/mozhi-doc/docs/variables/)
+- [Functions](https://crossberry-in.github.io/mozhi-doc/docs/functions/)
+- [Native toolchain](https://crossberry-in.github.io/mozhi-doc/docs/native-toolchain/)
+- [Imports and modules](https://crossberry-in.github.io/mozhi-doc/docs/imports/)
+- [Package manager](https://crossberry-in.github.io/mozhi-doc/docs/package-manager/)
+- [Roadmap](https://crossberry-in.github.io/mozhi-doc/docs/roadmap/)
 
 ## Contributors
 
