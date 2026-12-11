@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { families } from '../../lib/error-codes.mjs';
+import { families, specific } from '../../lib/error-codes.mjs';
 
 export const metadata = { title: 'Error codes', description: 'Every Mozhi diagnostic code, what it means and how to fix it.' };
 
@@ -23,6 +23,22 @@ export default function Errors() {
               </Link>
             ))}
           </div>
+        </section>
+        <section>
+          <h2>All registered codes</h2>
+          <p>Every specific code has its own page — the same pages the <code>docs:</code> line in a diagnostic links to.</p>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Code</th><th>Title</th><th>Family</th></tr></thead>
+            <tbody>
+              {families.flatMap(f => (f.members.length ? f.members : [f.code]).map(m => (
+                <tr key={m}>
+                  <td><Link href={`/errors/${m}/`}><code>{m}</code></Link></td>
+                  <td>{specific[m] || f.title}</td>
+                  <td>{f.code}</td>
+                </tr>
+              ))).flat()}
+            </tbody>
+          </table></div>
         </section>
         <section>
           <h2>How codes work</h2>
