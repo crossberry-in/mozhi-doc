@@ -13,3 +13,29 @@
 @media(max-width:760px){.site-header{height:65px}.header-inner{padding:0 20px;gap:12px}.brand{font-size:22px}.brand-mark{width:30px;height:30px}.brand-docs{display:inline;font-size:17px}.version-badge{font-size:9px}.header-nav{display:none}.header-actions{margin-left:auto;gap:10px}.mobile-menu{display:grid}.header-divider,.github-header{display:none}.workspace{display:block;margin:0}.sidebar{position:fixed;z-index:29;left:0;top:65px;bottom:0;height:calc(100dvh - 65px);width:275px;background:var(--bg);padding:24px 20px;transform:translateX(-100%);transition:transform .2s;min-height:0}.sidebar.is-open{transform:translateX(0)}.sidebar-scroll{margin-top:26px}.sidebar-bottom{margin-bottom:0;margin-top:30px}.mobile-backdrop{display:block;position:fixed;inset:65px 0 0;z-index:28;background:#0009;backdrop-filter:blur(2px)}.search-trigger{font-size:11px}.nav-link{font-size:13px;padding:10px}.section-title{font-size:12px}.main-pane{padding:0 24px}.doc-article{padding-top:25px}.article-title{padding-top:34px}.article-title h1{font-size:40px}.article-description{font-size:16px}.eyebrow{font-size:8px;letter-spacing:1.5px}.markdown{font-size:13px}.article-topline{gap:4px}.copy-page{font-size:9px}.breadcrumb{font-size:9px;gap:8px}.markdown h2{font-size:21px;margin-top:30px}.feature-strip{gap:14px;justify-content:space-between;flex-wrap:wrap}.feature-strip span{font-size:9px;gap:6px}.feature-strip svg{width:13px}.start-card{padding:17px}.start-card h3{font-size:12px}.start-card p{font-size:10px}.start-cards{gap:12px}.card-cta{font-size:10px}.page-pagination{margin-bottom:32px}.page-outline{display:none}.search-footer{gap:11px;font-size:8px}.feedback{font-size:9px}.version-note a{white-space:normal}}
 @media(max-width:390px){.brand-docs{display:none}.main-pane{padding:0 19px}.start-cards{grid-template-columns:1fr}.feature-strip{gap:12px}.article-title h1{font-size:37px}.copy-page span{display:none}.welcome-note{padding:12px}.feedback>span{max-width:190px}.header-inner{padding:0 19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+
+/* Python-generated GitHub activity feed */
+.activity-feed{max-width:750px;margin:42px auto 28px;padding:22px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.activity-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.activity-kicker{font-size:9px;letter-spacing:1.6px;color:var(--accent);font-weight:700}
+.activity-head h2{font-size:20px;letter-spacing:-.5px;margin:8px 0}
+.activity-head p{font-size:11px;color:var(--muted);margin:0;line-height:1.7}
+.activity-health{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--accent);font-size:9px;padding-top:3px}
+.activity-health i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+.activity-health.is-limited{color:#d6a56c}
+.activity-health.is-limited i{background:#d6a56c}
+.activity-items{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.activity-entry{display:flex;gap:12px;padding:13px;border-bottom:1px solid var(--line)}
+.activity-entry:last-child{border-bottom:0}
+.activity-entry-icon{width:29px;height:29px;display:grid;place-items:center;flex:0 0 auto;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.activity-entry-body{min-width:0;flex:1}
+.activity-entry-body>a{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.6;font-weight:550;overflow-wrap:anywhere}
+.activity-entry-body>a:hover{color:var(--accent)}
+.activity-entry-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;color:var(--muted);font-size:9px}
+.activity-entry-meta code{font:9px ui-monospace,SFMono-Regular,Consolas,monospace}
+.activity-empty{margin:0;padding:17px;color:var(--muted);font-size:11px}
+.activity-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:13px;color:var(--muted);font-size:9px}
+.activity-bottom span,.activity-bottom a{display:inline-flex;align-items:center;gap:6px}
+.activity-bottom a{color:var(--accent)}
+@media(max-width:700px){.activity-feed{margin:30px 0 20px;padding:15px}.activity-head{flex-direction:column}.activity-bottom{align-items:flex-start;flex-direction:column}}
