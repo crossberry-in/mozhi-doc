@@ -11,10 +11,10 @@ Mozhi is distributed through the official repository's releases. Choose a releas
 
 The official installer detects your operating system, libc (glibc or musl) and CPU architecture, resolves the latest release, verifies downloads against the release's SHA-256 checksums, installs the binaries into `~/.local/bin` by default, and runs a smoke test.
 
-**Custom documentation domain:**
+**GitHub Pages:**
 
 ```bash
-curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh
+curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh
 ```
 
 **GitHub repository:**
@@ -23,7 +23,7 @@ curl -fsSL https://mozhi-doc.enzonic.dev/install.sh | sh
 curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 ```
 
-Both commands are intended to retrieve the canonical root `install.sh`. The custom-domain URL works when `mozhi-doc.enzonic.dev` is configured as a domain/alias for the deployed documentation site and its `/install.sh` path serves the static copy from `public/install.sh`. The GitHub URL retrieves the same canonical installer directly from the repository.
+Both commands retrieve the same canonical installer: the first from the GitHub Pages site and the second directly from the repository. The static export includes `public/install.sh`, which is synchronized from the root `install.sh` before every production build.
 
 The repository's `npm run sync` script copies the root installer to `public/install.sh`; `npm run prebuild` runs this synchronization before a production build. Do not edit the public copy independently.
 
@@ -78,14 +78,14 @@ mozhi hello.mz
 
 If the shell cannot find the command, ensure your installation directory is on PATH. If execution fails, check the platform and release requirements.
 
-## Troubleshooting the custom domain
+## Troubleshooting GitHub Pages
 
-If the custom-domain command returns 404, confirm that the domain is attached to the same Netlify site as the documentation deployment and that `public/install.sh` is included in the published output. If the content is stale, run `npm run sync` and redeploy.
+If the GitHub Pages command returns 404, confirm that GitHub Pages is configured to deploy with GitHub Actions and that the latest deployment completed successfully. The build copies `public/install.sh` into the exported site. If the content is stale, run `npm run sync` and redeploy.
 
 You can inspect the response headers with:
 
 ```bash
-curl -fI https://mozhi-doc.enzonic.dev/install.sh
+curl -fI https://crossberry-in.github.io/mozhi-doc/install.sh
 curl -fI https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh
 ```
 
