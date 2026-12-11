@@ -42,10 +42,20 @@ test('unknown pages are not resolved from filesystem paths', () => {
   assert.equal(getDoc('missing'), undefined);
 });
 
-test('production source cannot accidentally include the old backup', () => {
+test('GitHub Pages export keeps its static assets and base path configured', () => {
   assert.ok(fs.readFileSync('.gitignore', 'utf8').includes('.repo-backup/'));
   assert.equal(fs.existsSync('public/.repo-backup'), false);
-  assert.ok(fs.readFileSync('netlify.toml', 'utf8').includes('publish = "out"'));
+  assert.ok(fs.existsSync('public/.nojekyll'), 'GitHub Pages must not run Jekyll over Next.js assets');
+  assert.ok(fs.readFileSync('next.config.mjs', 'utf8').includes("basePath: isGitHubPages ? '/mozhi-doc' : ''"));
+});
+
+test('documentation and installer use the GitHub Pages canonical URL', () => {
+  const expected = 'https://crossberry-in.github.io/mozhi-doc';
+  for (const file of ['README.md', 'content/installation.md', 'install.sh']) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.ok(source.includes(expected), `${file} must use the GitHub Pages URL`);
+    assert.ok(!source.includes('mozhi-doc.enzonic.dev'), `${file} must not retain the old docs domain`);
+  }
 });
 
 test('error-code registry mirror is complete and consistent', async () => {
