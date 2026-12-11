@@ -65,9 +65,13 @@ type = "library"
 [release]
 enabled = true
 format = "mzx"
-artifact = "my-mod.mzx"
+artifact = "my-mod.mzx"        # default asset (single-artifact releases)
 install = "binary-only"
 exclude_source = true
+
+[release.platforms]            # per-platform artifacts (3.15.1+)
+linux-x86_64 = "my-mod-linux-x86_64.mzx"     # 'mz install' downloads
+linux-aarch64 = "my-mod-linux-aarch64.mzx"   # the entry for this machine
 
 [build]
 language = "c"
@@ -101,9 +105,31 @@ mz pkg build --format mzx .
 
 Ship `mzx_abi.h` inside your repo (for example `sdk/include/`) so the build is self-contained.
 
+## Multi-platform releases
+
+The container records the platform triple it was built on (`linux-x86_64`,
+`linux-aarch64`, ...), and the loader rejects foreign-platform payloads
+with PKG013. Publish one artifact per platform and list them in
+`[release.platforms]`; `mz install` picks the entry for the running
+machine automatically — an aarch64 user gets the aarch64 build, never
+the x86_64 one. Subtable form also works:
+`[release.platforms.linux-aarch64] artifact = "my-mod-linux-aarch64.mzx"`.
+
+If the table declares no entry for the installing machine and there is
+no default artifact, the install aborts before any download (PKG013
+lists exactly what IS published and the maintainer fix). The downloaded
+container is still platform-verified against its own header at install
+time.
+
+The reusable release workflow builds on `ubuntu-latest` AND
+`ubuntu-24.04-arm`, producing each platform's artifact natively with its
+`.sha256` sidecar, and merges a `release-manifest.json` that lists every
+platform. Two platforms that would publish the same filename fail the
+release (one would silently overwrite the other).
+
 ## Releasing with GitHub Actions
 
-The reusable workflow `crossberry-in/mozhi/.github/workflows/mzx-release.yml` runs the full pipeline with least-privilege permissions: validate manifest → detect the `[build]` language → compile → package → verify identity/ABI without executing code → binary-only install + source-leak check → smoke tests → SHA-256 sidecar → `release-manifest.json` → publish the GitHub Release. A failure anywhere skips publishing.
+The reusable workflow `crossberry-in/mozhi/.github/workflows/mzx-release.yml` runs the full pipeline with least-privilege permissions: validate manifest → detect the `[build]` language → compile → package (per-platform matrix: `ubuntu-latest` + `ubuntu-24.04-arm`) → verify identity/ABI without executing code → binary-only install + source-leak check → smoke tests → SHA-256 sidecar → merged `release-manifest.json` → publish the GitHub Release. A failure anywhere skips publishing.
 
 ## Verifying without running
 

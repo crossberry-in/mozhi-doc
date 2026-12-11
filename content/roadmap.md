@@ -33,7 +33,7 @@ A universal package layer around the existing module system and MZX 2.0 toolchai
 | Manifest and lock file | `mozhi.toml` package manifests and deterministic `mozhi.lock` resolution | Shipped in 3.14.0 |
 | Package imports | `import pkg`, `import pkg as alias`, `from pkg import fn`, `pub fn` visibility | Shipped in 3.14.0 |
 | Dependency engine | Recursive resolution, cycle detection, deduplication, conflict errors | Shipped in 3.14.0 |
-| MZX libraries | `mz pkg build` library artifacts with export symbol tables and integrity metadata | Planned (next 3.14.x patch) |
+| MZX libraries | `mz pkg build --format mzx` single-command builds (c/cpp/rust/go/build_command), binary-only installs of verified MZXL containers, `import` binding through ABI v1 | Shipped in 3.15.0; per-platform `[release.platforms]` artifacts + arm64 release leg in 3.15.1 |
 | Portable builds | Executable MZX that bundles every dependency module for offline use | Planned |
 
 ### Graphics engine — PLANNED

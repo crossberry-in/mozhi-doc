@@ -80,6 +80,7 @@ The installer accepts these source forms:
 | Form | Example | Resolves to |
 | --- | --- | --- |
 | GitHub shorthand | `github:user/package` | Default branch of the repository |
+| At-shorthand | `@user/package` or `@user/package@v1.0.0` | Same as the `github:` forms |
 | Tag pin | `github:user/package@v1.0.0` | The release tag |
 | Branch pin | `github:user/package#main` | The branch head at install time |
 | Commit pin | `github:user/package#<sha>` | The exact commit |
@@ -89,6 +90,8 @@ The installer accepts these source forms:
 | Local archive | `./my-package.tar.gz` | A packaged source tree |
 
 Version pins are preferred over moving branches: reproducible builds need immutable revisions.
+
+Binary (MZX) releases install with live feedback on a terminal — colored step icons and a realtime `[####      ] 55%` download bar (stderr-only; scripts, CI and `--json` runs get the same quiet output as before, `MZ_NO_UI=1` disables it). When the release declares per-platform artifacts (`[release.platforms]` in `mozhi.toml`, see [Binary modules](/binary-modules)), the installer picks the artifact built for THIS machine automatically and refuses foreign-platform containers with PKG013 before installing them.
 
 ## Manifest and layout
 
