@@ -166,7 +166,7 @@ import json
 import math
 import hash
 
-let data = json.parse('{"n": 5}')
+let data = json.parse("{\"n\": 5}")
 echo(data.n)                          # 5
 echo(math.floor(math.pi * 100))       # 314
 echo(hash.sha256("mozhi").length())   # 64 hex characters

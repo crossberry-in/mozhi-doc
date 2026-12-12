@@ -68,6 +68,8 @@ const mz_module_desc* mz_module_init(void) {
 void mz_value_free(mz_value* v) { /* your allocator's free */ }
 ```
 
+The example calls the convenience constructors (`mz_value_int_new` and friends). They are declared in `mzx_abi.h` but defined in a small value-helpers C file — vendor it next to the header (the Mz-http package ships it as `module/mzx_value_helpers.c`) and compile it with your module.
+
 Values cross the ABI as tagged unions — null, int, float, string, bool, array, map and error. The runtime owns the argument tree; your module owns its return value and frees it with its own `mz_value_free`. Returning `MZ_VALUE_ERROR` propagates a Mozhi error to the caller.
 
 ## Or implement it in another language
@@ -137,7 +139,7 @@ linux-x86_64 = "my-mod-linux-x86_64.mzx"
 linux-aarch64 = "my-mod-linux-aarch64.mzx"
 ```
 
-The reusable workflow `crossberry-in/mozhi/.github/workflows/mzx-release.yml` runs the pipeline with least-privilege permissions:
+The release pipeline is self-contained: vendor the release tools and the SDK header inside the package, and each CI leg downloads the checksum-verified prebuilt interpreter for its own architecture from the official releases. A cross-repo reusable workflow is deliberately avoided here — GitHub cannot resolve reusable-workflow calls into a private repository, so packages that called one got silent zero-job failures. Each platform leg runs the pipeline with least-privilege permissions:
 
 1. validate the manifest, detect the `[build]` language;
 2. compile on a per-platform matrix — `ubuntu-latest` (x86_64) and `ubuntu-24.04-arm` (aarch64), each producing its platform's artifact;
