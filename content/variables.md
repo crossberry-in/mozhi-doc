@@ -3,7 +3,7 @@ title: Variables & values
 description: Give your ideas a name, and start working with values.
 section: Language
 icon: variable
-order: 4
+order: 6
 ---
 The experimental native toolchain starts with scalar values: Number, Bool, and literal String. General collections and dynamic strings are future work.
 

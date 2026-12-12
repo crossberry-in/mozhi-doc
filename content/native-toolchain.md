@@ -3,7 +3,7 @@ title: Native toolchain
 description: Understand the experimental native execution pipeline.
 section: Development
 icon: terminal
-order: 6
+order: 9
 ---
 The native 3.11.0 toolchain is experimental. Its reported baseline supports scalar source through the compiler, MIR, verifier, and native execution pipeline.
 

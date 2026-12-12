@@ -3,7 +3,7 @@ title: Binary modules (MZX)
 description: Ship and install compiled library modules — any language, no compiler needed on the user side.
 section: Development
 icon: box
-order: 13
+order: 12
 ---
 
 An MZX package ships a **compiled library module** inside a verified container. The user installs the binary; no source checkout, no compiler, no build step on their machine:
@@ -19,7 +19,7 @@ mz_http.get(app, "/", "Hello from Mozhi")
 mz_http.listen(app)
 ```
 
-Modules can be written in C, C++, Rust, Go (cgo) or any language that can emit a shared library exposing three C symbols. The install lands exactly three files in `./.pkg/<name>/`: `mozhi.toml`, `<name>.mzx` and `metadata.json` — never your sources.
+Modules can be written in C, C++, Rust, Go (cgo) or any language that can emit a shared library exposing three C symbols. The install lands exactly three files in `./.pkg/<name>/`: `mozhi.toml`, `<name>.mzx` and `metadata.json` — never your sources. For the full build-to-release walkthrough, read the [MZX build guide](/docs/mzx-build/).
 
 ## How it works
 

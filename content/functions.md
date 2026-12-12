@@ -3,7 +3,7 @@ title: Functions
 description: Small building blocks for clearer programs.
 section: Language
 icon: code
-order: 5
+order: 7
 ---
 Functions name a reusable computation. The native scalar baseline includes limited numeric function support.
 

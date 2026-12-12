@@ -47,7 +47,7 @@ export default function DocsShell({ docs, sections, children }) {
     <header className="site-header">
       <div className="header-inner">
         <Link className="brand" href="/" aria-label="Mozhi docs home"><Mark /><span>mozhi<span className="brand-docs"> / docs</span></span></Link>
-        <span className="version-badge">v3.13.2 <span className="version-dot" /></span>
+        <span className="version-badge">v3.16.0 <span className="version-dot" /></span>
         <nav className="header-nav" aria-label="Main navigation"><Link href="/" className="current">Documentation</Link><Link href="/docs/roadmap/">Roadmap</Link><a href="https://github.com/crossberry-in/mozhi-doc/releases" target="_blank" rel="noreferrer">Releases <ArrowUpRight size={12} /></a></nav>
         <div className="header-actions"><a className="icon-button github-header" href="https://github.com/crossberry-in/mozhi-doc" target="_blank" rel="noreferrer" aria-label="GitHub repository"><Github size={18} /></a><span className="header-divider" /><button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button><button className="icon-button mobile-menu" onClick={() => setMobile(!mobile)} aria-expanded={mobile} aria-controls="docs-navigation" aria-label="Toggle navigation">{mobile ? <X size={20} /> : <Menu size={20} />}</button></div>
       </div>

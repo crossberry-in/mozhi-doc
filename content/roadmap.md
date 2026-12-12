@@ -3,9 +3,9 @@ title: Roadmap
 description: Where we are, and where we’re heading.
 section: Resources
 icon: route
-order: 8
+order: 15
 ---
-The latest documented Mozhi release is **3.13.2**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.13.2 or a new release announcement. Check the release notes for changes after that baseline.
+The latest documented Mozhi release is **3.16.0**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.16.0 or a new release announcement. Check the release notes for changes after that baseline.
 
 ## Current baseline
 

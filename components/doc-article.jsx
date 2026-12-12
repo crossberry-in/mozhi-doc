@@ -23,7 +23,7 @@ function Introduction({ doc }) {
     <Markdown content={parts[0]} />
     <div className="welcome-note"><span className="welcome-note-icon"><Sparkles size={17} /></span><p><strong>New here? You’re in good company.</strong><br />You don’t need to know everything. Just bring your curiosity.</p></div>
     {parts.slice(1).map((part, i) => <div key={i}><Markdown content={part} />{part.startsWith('## Meet Mozhi') && <div className="feature-strip"><span><Code2 size={16} />Readable by design</span><span><Terminal size={16} />Native at heart</span><span><BookOpen size={16} />Made for learning</span></div>}{part.startsWith('## Find your path') && <StartCards />}</div>)}
-    <div className="version-note"><Info size={17} /><p><strong>Latest documented release: 3.13.2.</strong> The detailed native feature notes still describe the verified experimental 3.11.0 baseline; check release notes for later changes. <Link href="/docs/roadmap/">Explore the roadmap <ArrowRight size={12} /></Link></p></div>
+    <div className="version-note"><Info size={17} /><p><strong>Latest documented release: 3.16.0.</strong> The detailed native feature notes still describe the verified experimental 3.11.0 baseline; check release notes for later changes. <Link href="/docs/roadmap/">Explore the roadmap <ArrowRight size={12} /></Link></p></div>
   </>;
 }
 export default function DocArticle({ doc, previous, next }) {

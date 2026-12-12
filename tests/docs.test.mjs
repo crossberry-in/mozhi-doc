@@ -6,7 +6,7 @@ import { families } from '../lib/error-codes.mjs';
 
 test('documentation metadata is complete and consistently ordered', () => {
   const docs = getDocs();
-  assert.equal(docs.length, 13);
+  assert.equal(docs.length, 18);
   assert.equal(docs[0].slug, 'introduction');
   assert.equal(docs[0].href, '/');
   assert.equal(new Set(docs.map(d => d.slug)).size, docs.length);
@@ -17,6 +17,26 @@ test('documentation metadata is complete and consistently ordered', () => {
     assert.ok(doc.headings.length > 0);
     assert.equal(new Set(doc.headings.map(h => h.id)).size, doc.headings.length);
   }
+});
+
+test('the guide set covers the everyday and packaging workflows', () => {
+  const slugs = getDocs().map(d => d.slug);
+  for (const slug of ['user-guide', 'mz-commands', 'understanding-coding', 'ai-diagnosis', 'mzx-build']) {
+    assert.ok(slugs.includes(slug), `${slug} must be part of the documentation`);
+  }
+});
+
+test('self-hosted variable fonts are wired for display, body and code', () => {
+  const layout = fs.readFileSync('app/layout.jsx', 'utf8');
+  for (const font of ['inter-variable.woff2', 'space-grotesk-variable.woff2', 'jetbrains-mono-variable.woff2', 'noto-sans-tamil.ttf']) {
+    assert.ok(fs.existsSync(`public/fonts/${font}`), `public/fonts/${font} must exist`);
+    assert.ok(layout.includes(font), `app/layout.jsx must load ${font}`);
+  }
+  const css = fs.readFileSync('app/globals.css', 'utf8');
+  assert.ok(css.includes('var(--font-display)'), 'headings must use the display font variable');
+  assert.ok(css.includes('var(--font-mono)'), 'code must use the mono font variable');
+  assert.ok(css.includes('var(--font-inter)'), 'body must use the Inter variable');
+  assert.ok(css.includes('prefers-reduced-motion:reduce'), 'animations must honor reduced motion');
 });
 
 test('headings produce predictable URL fragments', () => {

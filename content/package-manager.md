@@ -3,7 +3,7 @@ title: Package manager
 description: Package sources, Git-based installation, and package publishing workflow.
 section: Development
 icon: git
-order: 12
+order: 11
 ---
 Mozhi package management is being developed as a layer around the language's module system and the MZX 2.0 packaging toolchain. The documentation distinguishes the desired workflow from commands that are already present in a released CLI.
 
@@ -18,7 +18,7 @@ Package management milestones **M1 and M2 shipped in [Mozhi 3.14.0](https://gith
 - Package imports in the interpreter: `import pkg`, `import pkg as alias`, and `from pkg import fn`, with `pub fn` export visibility — private symbols are a PKG011 error, missing exports a PKG010 error, and PKG001–PKG016 are registered with `mz explain`.
 - Recursive dependency installation with cycle detection (PKG006) and conflict detection (PKG015).
 
-Still PLANNED for a later 3.14.x patch: library **MZX artifacts** (`mz pkg build --format mzx` reports a structured error today and `--format source` validates the package), portable MZX bundling of package dependencies, and registry-backed `mz list --available` beyond the cached index. The interpreter is the first execution target; other engines follow the same milestone rules.
+Library **MZX artifacts** shipped in the 3.15.x line — `mz pkg build --format mzx` produces a verified binary container today (with a one-command `[build]` pipeline, see [binary modules](/docs/binary-modules/) and the [MZX build guide](/docs/mzx-build/)); `--format source` validates the package sources. Still PLANNED for a later patch: portable MZX bundling of package dependencies, and registry-backed `mz list --available` beyond the cached index. The interpreter is the first execution target; other engines follow the same milestone rules.
 
 Install the reference package with the released CLI:
 
@@ -91,7 +91,7 @@ The installer accepts these source forms:
 
 Version pins are preferred over moving branches: reproducible builds need immutable revisions.
 
-Binary (MZX) releases install with live feedback on a terminal — colored step icons and a realtime `[####      ] 55%` download bar (stderr-only; scripts, CI and `--json` runs get the same quiet output as before, `MZ_NO_UI=1` disables it). When the release declares per-platform artifacts (`[release.platforms]` in `mozhi.toml`, see [Binary modules](/binary-modules)), the installer picks the artifact built for THIS machine automatically and refuses foreign-platform containers with PKG013 before installing them.
+Binary (MZX) releases install with live feedback on a terminal — colored step icons and a realtime `[####      ] 55%` download bar (stderr-only; scripts, CI and `--json` runs get the same quiet output as before, `MZ_NO_UI=1` disables it). When the release declares per-platform artifacts (`[release.platforms]` in `mozhi.toml`, see [Binary modules](/docs/binary-modules/)), the installer picks the artifact built for THIS machine automatically and refuses foreign-platform containers with PKG013 before installing them.
 
 ## Manifest and layout
 
@@ -150,16 +150,16 @@ Only public symbols cross the package boundary. A `pub fn` is importable; a plai
 
 ## Build artifacts
 
-Two artifact kinds are planned, both reusing the existing MZX 2.0 container format rather than introducing a second one. Source validation builds (`--format source`) are available today; the library MZX encoder ships in a later 3.14.0 alpha:
+Two artifact kinds share the existing MZX 2.0 container format rather than introducing a second one. Library MZX builds are available today; portable bundling is planned:
 
-- **Library MZX** — `mz pkg build math --format mzx` produces `build/math.mzx`: package name and version, format and runtime ABI versions, module metadata, an export symbol table with function signatures, and integrity information. Import resolution can use the verified library artifact directly.
-- **Portable executable MZX** — `mz build app.mz --format mzx --mode portable` bundles the application plus every package module and transitive dependency, so the app runs offline on a machine without `~/.mozhi/packages`.
+- **Library MZX** — shipped. `mz pkg build math --format mzx` produces `build/math.mzx`: package name and version, format and runtime ABI versions, module metadata, an export symbol table with function signatures, and integrity information. Import resolution can use the verified library artifact directly; the [MZX build guide](/docs/mzx-build/) walks through the full pipeline.
+- **Portable executable MZX** — planned. `mz build app.mz --format mzx --mode portable` will bundle the application plus every package module and transitive dependency, so the app runs offline on a machine without `~/.mozhi/packages`.
 
 A build writes its artifact atomically: a failed build never replaces the last good artifact. Verification checks integrity and runtime ABI compatibility before an artifact is used; an executable MZX is never imported as a library.
 
 ## Dependencies and the lock file
 
-Dependency resolution is recursive and deterministic: tags and commits resolve to exact revisions, cycles are detected and reported (PKG006), duplicate requirements are deduplicated, and conflicts produce structured errors instead of guesses (PKG015). The result is recorded in the scope's `pkg.json` (plus the legacy `~/.mozhi/installed.toml` for global installs) with name, version, source, resolved commit, and install time; projects get a `mozhi.lock` pinning the packages installed during that run. A project with a lock file rebuilds the same dependency tree from any machine. Artifact integrity hashes and runtime ABI compatibility columns arrive with the MZX library encoder.
+Dependency resolution is recursive and deterministic: tags and commits resolve to exact revisions, cycles are detected and reported (PKG006), duplicate requirements are deduplicated, and conflicts produce structured errors instead of guesses (PKG015). The result is recorded in the scope's `pkg.json` (plus the legacy `~/.mozhi/installed.toml` for global installs) with name, version, source, resolved commit, and install time; projects get a `mozhi.lock` pinning the packages installed during that run. A project with a lock file rebuilds the same dependency tree from any machine. Binary MZX artifacts carry their own integrity and runtime-ABI checks at install and import time — see [binary modules](/docs/binary-modules/).
 
 ## Update and uninstall
 
@@ -222,7 +222,7 @@ Structured package errors follow the unified diagnostics registry, each with a c
 | --- | --- | --- |
 | M1 Package infrastructure | Manifest parser, package roots (`./.pkg` + `~/.mozhi/packages`), pkg.json registries, Git URL parser and installer, CLI commands | Shipped in 3.14.0 |
 | M2 Source imports | Module resolution, `pub` visibility, namespace, alias, and selective imports, dependency resolution | Shipped in 3.14.0 |
-| M3 MZX libraries | Library artifacts, export symbol metadata, ABI checks, loaders | Planned (next 3.14.x patch) |
+| M3 MZX libraries | Library artifacts, export symbol metadata, ABI checks, loaders | Shipped in 3.15.x |
 | M4 Build integration | Source and MZX package builds, native builds with dependencies, portable bundling, offline execution | Partial: source builds and offline install shipped; MZX bundling planned |
 | M5 Quality and release | Security tests, platform validation, performance, documentation, regression, version bump | In progress |
 

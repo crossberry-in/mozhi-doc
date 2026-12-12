@@ -1,15 +1,33 @@
 ---
 title: Imports and modules
-description: Local modules, package imports, and the planned module resolver.
+description: Package imports, standard-library modules, and the native-compiler module boundary.
 section: Development
 icon: folders
-order: 11
+order: 10
 ---
-Imports let a program reuse code defined in another module or package. A complete import system requires coordinated language syntax, module resolution, compiler analysis, runtime or native linking, and diagnostics.
+Imports let a program reuse code defined in another module or package. The interpreter shipped with the released CLI resolves installed packages and the standard-library modules today; the experimental native compiler does not establish imports yet.
 
-## Current native status
+## Shipped package imports
 
-The experimental native 3.11.0 toolchain does not currently establish support for imports. The native-toolchain roadmap lists imports among unsupported features. The examples and workflows on this page describe design goals only; they are not executable guarantees for the current native compiler.
+Once a package is installed with `mz i` (project-local `./.pkg/<name>` or global `~/.mozhi/packages`), three import forms work in the interpreter:
+
+```text
+import math                    # namespace: math.add(10, 20)
+import math as m               # alias: m.add(10, 20)
+from math import add, multiply # selective import of named functions
+```
+
+Resolution is deterministic: `./.pkg/<name>` first, then the other project-local roots, then the global package root, then the network registry as a last resort — so a local install shadows a global one, and any installed package shadows a standard-library module of the same name.
+
+Only public symbols cross the package boundary. A `pub fn` is importable; a plain `fn` is private to its module, and importing it is a structured error (PKG011), not a silent success. The full workflow — sources, scopes, lock files, publishing — lives in the [package manager guide](/docs/package-manager/).
+
+## Standard-library modules
+
+The interpreter also ships the core native modules — `json`, `hash`, `fs`, `math`, `http`, `template` and `db` — imported the same way and documented in [understanding Mozhi code](/docs/understanding-coding/). Performance-critical pieces can ship as compiled MZX modules written in C or other languages; see [binary modules](/docs/binary-modules/).
+
+## Native compiler status
+
+The experimental native 3.11.0 toolchain does not currently establish support for imports. The native-toolchain roadmap lists imports among unsupported features. The design notes below describe goals for that toolchain; they are not executable guarantees for the current native compiler.
 
 ## Planned local imports
 
@@ -24,12 +42,6 @@ project/
 │   └── math.mz
 └── mozhi.toml
 ```
-
-## Planned package imports
-
-Package imports should resolve through declared dependencies rather than downloading code implicitly during compilation. A project should first add and pin a package source using the package manager, then import the package's documented public module.
-
-Remote network access should not occur merely because a source file contains an import statement. Dependency resolution and fetching should be explicit, auditable operations.
 
 ## Module resolution requirements
 
@@ -49,4 +61,4 @@ Native import support must be implemented across parsing, semantic analysis, typ
 
 ## Related documentation
 
-See [package manager](/docs/package-manager/) for the planned Git package workflow and [native toolchain](/docs/native-toolchain/) for the currently documented compiler boundaries.
+See [package manager](/docs/package-manager/) for the shipped Git package workflow and [native toolchain](/docs/native-toolchain/) for the currently documented compiler boundaries.
