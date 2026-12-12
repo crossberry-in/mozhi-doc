@@ -7,12 +7,15 @@ import PageActions from './page-actions';
 import Feedback from './feedback';
 import { headingId } from '../lib/docs.mjs';
 
+const GH_PAGES_BASE = process.env.GITHUB_PAGES === 'true' ? '/mozhi-doc' : '';
+
 function plainText(node) { if (typeof node === 'string' || typeof node === 'number') return String(node); if (Array.isArray(node)) return node.map(plainText).join(''); return node?.props ? plainText(node.props.children) : ''; }
 function Markdown({ content }) { return <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
   h2: ({ children }) => <h2 id={headingId(plainText(children))}><a href={`#${headingId(plainText(children))}`}>{children}<span className="heading-hash">#</span></a></h2>,
   pre: ({ children }) => <>{children}</>,
   code: ({ className, children, node }) => className || node?.position?.start.line !== node?.position?.end.line ? <CodeBlock className={className}>{children}</CodeBlock> : <code>{children}</code>,
   a: ({ href, children }) => href?.startsWith('/') ? <Link href={href}>{children}</Link> : <a href={href} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noreferrer' } : {})}>{children}</a>,
+  img: ({ src, alt }) => src?.startsWith('/images/') ? <figure className="doc-figure"><img src={`${GH_PAGES_BASE}${src}`} alt={alt} loading="lazy" /><figcaption>{alt}</figcaption></figure> : <img src={src} alt={alt} />,
   table: ({ children }) => <div className="table-wrap"><table>{children}</table></div>,
 }}>{content}</ReactMarkdown>; }
 

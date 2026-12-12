@@ -31,6 +31,8 @@ echo(area)
 
 The output is `96`. Read the variables guide for more about the scalar value model.
 
+![A terminal window running the numbers program with the released CLI, printing 96](/images/term-numbers.svg)
+
 ## Write a function
 
 Named functions group a calculation so you can reuse it:

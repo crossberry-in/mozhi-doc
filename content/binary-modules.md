@@ -30,6 +30,8 @@ Modules can be written in C, C++, Rust, Go (cgo) or any language that can emit a
 
 At import time the loader verifies the container again (checksums, ABI, platform, identity), then `dlopen`s the payload into a private 0700 cache and binds the declared exports as native functions. Duplicate imports initialize once.
 
+![The MZX module pipeline from source to loaded module: write, build, publish, install with verification, private cache, dlopen at import](/images/mzx-pipeline.svg)
+
 ## Writing a module (C)
 
 ```c
@@ -137,6 +139,8 @@ The reusable workflow `crossberry-in/mozhi/.github/workflows/mzx-release.yml` ru
 mz pkg verify build/my-mod.mzx    # integrity only — no code execution
 mz pkg inspect build/my-mod.mzx   # list declared exports
 ```
+
+![Real output of mz pkg verify on a freshly built container: MZXL v1 ABI v2, platform match, payload SHA-256, exports, integrity verified without executing code](/images/term-pkg-verify.svg)
 
 ## Security model
 

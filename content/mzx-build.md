@@ -40,6 +40,11 @@ abi = "1"
 
 [mzx.exports]
 add = 2                  # name = arity; "variadic" = any count
+
+[release]
+enabled = true           # required once [mzx.exports] is declared
+format = "mzx"
+install = "binary-only"
 ```
 
 The identity rule: `mz_module_init` must report the `[package]` name (`my-mod`), while Mozhi code imports the `[mzx]` module name (`my_mod`). The resolver maps hyphens and underscores both ways, but a mismatch between the container identity and the manifest is a PKG014 error.
@@ -109,7 +114,11 @@ mz pkg build --format mzx .
 # pkg build: my-mod 1.0.0 — MZX library container written
 ```
 
+![Real output of mz pkg build on a small C module: single-command compile, container written, platform and exports listed](/images/term-pkg-build.svg)
+
 The output is `build/my-mod.mzx`: an MZXL/1 container holding the metadata (name, module, declared exports), the compiled payload, and SHA-256 integrity for payload and container, capped at 64 MiB. A failed build never replaces the last good artifact — writes are atomic.
+
+![Byte-level map of an MZXL/1 container: 160-byte header with platform triple, payload and container SHA-256 fields highlighted, then metadata JSON and the payload](/images/mzx-container.svg)
 
 Without a `[build]` section, compile the shared library yourself and point the manifest at it — `mz pkg build --format mzx` still wraps and verifies it.
 

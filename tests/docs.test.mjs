@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { getDocs, getDoc, headingId, sections } from '../lib/docs.mjs';
 import { families } from '../lib/error-codes.mjs';
 
 test('documentation metadata is complete and consistently ordered', () => {
   const docs = getDocs();
-  assert.equal(docs.length, 18);
+  assert.equal(docs.length, 19);
   assert.equal(docs[0].slug, 'introduction');
   assert.equal(docs[0].href, '/');
   assert.equal(new Set(docs.map(d => d.slug)).size, docs.length);
@@ -21,7 +22,7 @@ test('documentation metadata is complete and consistently ordered', () => {
 
 test('the guide set covers the everyday and packaging workflows', () => {
   const slugs = getDocs().map(d => d.slug);
-  for (const slug of ['user-guide', 'mz-commands', 'understanding-coding', 'ai-diagnosis', 'mzx-build']) {
+  for (const slug of ['user-guide', 'mz-commands', 'understanding-coding', 'ai-diagnosis', 'mzx-build', 'performance']) {
     assert.ok(slugs.includes(slug), `${slug} must be part of the documentation`);
   }
 });
@@ -50,10 +51,37 @@ test('all internal documentation links resolve', () => {
   // the errors app routes (app/errors) are real static pages too
   hrefs.add('/errors/');
   for (const f of families) hrefs.add(`/errors/${f.code}/`);
+  // figure assets are real static files under public/images
+  for (const f of fs.readdirSync('public/images')) hrefs.add(`/images/${f}`);
   for (const doc of docs) {
     for (const [, href] of doc.content.matchAll(/\]\((\/[^)]+)\)/g)) {
       assert.ok(hrefs.has(href), `${doc.slug}: unknown link ${href}`);
     }
+  }
+});
+
+test('every figure asset exists, is a valid non-empty SVG, and none are orphaned', () => {
+  const docs = getDocs();
+  const referenced = new Set();
+  for (const doc of docs) {
+    for (const [, src] of doc.content.matchAll(/!\[[^\]]*\]\((\/images\/[^)]+)\)/g)) {
+      referenced.add(src);
+    }
+  }
+  assert.ok(referenced.size >= 10, 'the guides must embed their figure set');
+  for (const src of referenced) {
+    const file = path.join('public', src);
+    assert.ok(fs.existsSync(file), `${src} must exist under public/`);
+    const body = fs.readFileSync(file, 'utf8');
+    assert.ok(body.startsWith('<svg'), `${src} must be an SVG document`);
+    assert.ok(body.trimEnd().endsWith('</svg>'), `${src} must be a complete SVG document`);
+    assert.ok(body.includes('role="img"'), `${src} must carry role=img for accessibility`);
+    assert.ok(!/TODO|placeholder|lorem/i.test(body), `${src} must not contain placeholder text`);
+    assert.ok(fs.statSync(file).size > 500, `${src} must not be an empty shell`);
+  }
+  const onDisk = new Set(fs.readdirSync('public/images').map(f => `/images/${f}`));
+  for (const f of onDisk) {
+    assert.ok(referenced.has(f), `${f} sits in public/images but no guide embeds it`);
   }
 });
 

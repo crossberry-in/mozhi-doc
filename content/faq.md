@@ -3,7 +3,7 @@ title: Frequently asked questions
 description: A few things you might be wondering.
 section: Resources
 icon: help
-order: 16
+order: 17
 ---
 ## What does Mozhi mean?
 

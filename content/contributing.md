@@ -3,7 +3,7 @@ title: Contributing
 description: Help make the documentation a little better.
 section: Development
 icon: git
-order: 14
+order: 15
 ---
 Clear documentation is a community effort. Fix a typo, improve an explanation, or add a small, reproducible example.
 

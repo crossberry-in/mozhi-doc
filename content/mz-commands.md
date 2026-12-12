@@ -52,6 +52,10 @@ Mozhi has one public CLI, installed as `mozhi` with the identical short alias `m
 
 The [package manager guide](/docs/package-manager/) documents sources, scopes and the manifest; the [MZX build guide](/docs/mzx-build/) covers binary artifacts.
 
+`mz doctor` sums up the installation in one screen — version, error registry, frontends and native modules:
+
+![mz doctor output on the released CLI: version, error registry with 57 codes, python frontend and native modules all ok](/images/term-doctor.svg)
+
 ## Global options
 
 Placed **before** the command word, on both `mz` and `mozhi`:

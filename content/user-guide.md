@@ -30,6 +30,8 @@ mz check hello.mz
 
 When something is wrong, Mozhi does not print a bare stack trace. Every error carries a stable code, a caret pointing at the position, a suggested fix and a documentation link — the [error intelligence guide](/docs/errors/) explains the layout and the error history commands. If an error still puzzles you, the CLI attaches a free **AI Diagnosis** explanation in interactive terminals; see [AI Diagnosis](/docs/ai-diagnosis/).
 
+![A real structured diagnostic from the released CLI: error NAME001 with caret position, reason, suggested fix and docs link](/images/term-error-name001.svg)
+
 ## Work on a project
 
 A project is a directory with a `mozhi.toml` manifest. Create one with the scaffolder:

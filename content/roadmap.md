@@ -3,9 +3,17 @@ title: Roadmap
 description: Where we are, and where we’re heading.
 section: Resources
 icon: route
-order: 15
+order: 16
 ---
 The latest documented Mozhi release is **3.16.0**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.16.0 or a new release announcement. Check the release notes for changes after that baseline.
+
+## Release cadence, recorded
+
+The distribution side moved quickly across the 3.16.0 cycle — eight recorded releases in seven days, each with its own CHANGELOG entry:
+
+![Release timeline from 3.13.0 to 3.16.0: public distribution, native backend, version unification, packages and MZX libraries, package repair, one-command builds, platform installs, MZX ABI v2](/images/release-timeline.svg)
+
+The [CHANGELOG](https://github.com/crossberry-in/mozhi/blob/main/CHANGELOG.md) is the authoritative record; the sections below describe what each cycle set out to do.
 
 ## Current baseline
 

@@ -3,7 +3,7 @@ title: Error intelligence
 description: Every error carries a code, a cause and a fix — and remembers history.
 section: Resources
 icon: terminal
-order: 17
+order: 18
 ---
 
 # Error intelligence
