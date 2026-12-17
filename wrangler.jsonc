@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mozhi-docs",
+  "name": "mozhi-doc",
   "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
