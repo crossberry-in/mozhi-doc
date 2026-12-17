@@ -15,7 +15,7 @@ curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh
 Direct GitHub installer alternative:
 
 ```sh
-curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
+curl -fsSL https://github.com/crossberry-in/mz-docs/raw/main/install.sh | sh
 ```
 
 The installer detects the operating system, libc, and CPU architecture, verifies the downloaded binary with SHA-256 checksums, and installs `mozhi` and the `mz` shortcut into `~/.local/bin` by default.
