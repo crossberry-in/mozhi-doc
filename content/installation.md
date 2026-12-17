@@ -20,7 +20,7 @@ curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh
 **GitHub repository:**
 
 ```bash
-curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
+curl -fsSL https://github.com/crossberry-in/mz-docs/raw/main/install.sh | sh
 ```
 
 Both commands retrieve the same canonical installer: the first from the Cloudflare Workers documentation site and the second directly from the repository. The static export includes `public/install.sh`, which is synchronized from the root `install.sh` before every production build.
@@ -44,7 +44,7 @@ Pass options after `sh -s --`:
 For example:
 
 ```bash
-curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh -s -- --with-tui
+curl -fsSL https://github.com/crossberry-in/mz-docs/raw/main/install.sh | sh -s -- --with-tui
 ```
 
 The installer also honors documented environment overrides such as `MOZHI_VERSION`, `MOZHI_INSTALL_DIR`, and `NO_COLOR`. Consult `sh -s -- --help` for the exact options in the installer revision you are using.
@@ -90,7 +90,7 @@ head -n 5 install.sh
 sh install.sh
 
 # Direct repository fallback:
-curl -fI https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh
+curl -fI https://github.com/crossberry-in/mz-docs/raw/main/install.sh
 ```
 
 ## Next steps
