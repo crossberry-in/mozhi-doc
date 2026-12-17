@@ -93,9 +93,9 @@ Nothing outside these locations is written without an explicit command asking fo
 The installer can pin or remove the toolchain:
 
 ```bash
-curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh    # latest
-curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh -s -- --version v3.16.0
-curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh -s -- --uninstall
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh    # latest
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh -s -- --version v3.16.0
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh -s -- --uninstall
 ```
 
 ## Exit codes
