@@ -11,10 +11,10 @@ Mozhi is distributed through the official repository's releases. Choose a releas
 
 The official installer detects your operating system, libc (glibc or musl) and CPU architecture, resolves the latest release, verifies downloads against the release's SHA-256 checksums, installs the binaries into `~/.local/bin` by default, and runs a smoke test.
 
-**GitHub Pages:**
+**Cloudflare Workers:**
 
 ```bash
-curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh
 ```
 
 **GitHub repository:**
@@ -23,7 +23,7 @@ curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh
 curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
 ```
 
-Both commands retrieve the same canonical installer: the first from the GitHub Pages site and the second directly from the repository. The static export includes `public/install.sh`, which is synchronized from the root `install.sh` before every production build.
+Both commands retrieve the same canonical installer: the first from the Cloudflare Workers documentation site and the second directly from the repository. The static export includes `public/install.sh`, which is synchronized from the root `install.sh` before every production build.
 
 The repository's `npm run sync` script copies the root installer to `public/install.sh`; `npm run prebuild` runs this synchronization before a production build. Do not edit the public copy independently.
 
@@ -53,7 +53,7 @@ The installer also honors documented environment overrides such as `MOZHI_VERSIO
 
 Visit [official GitHub releases](https://github.com/crossberry-in/mozhi-doc/releases) and read the release notes before downloading a binary. Check the supported operating system, CPU architecture, and included execution engine.
 
-The latest documented Mozhi release is **3.16.0**. The native **3.11.0** baseline recorded in the language pages is a recorded experimental baseline, not a feature list for 3.16.0. Use the release notes and the selected distribution's CLI help to confirm what is included; the [mz command reference](/docs/mz-commands/) lists the released CLI surface.
+The latest documented Mozhi release is **3.17.0**. The native **3.11.0** baseline recorded in the language pages is a recorded experimental baseline, not a feature list for 3.16.0. Use the release notes and the selected distribution's CLI help to confirm what is included; the [mz command reference](/docs/mz-commands/) lists the released CLI surface.
 
 ## Install a release binary manually
 
@@ -78,14 +78,18 @@ mozhi hello.mz
 
 If the shell cannot find the command, ensure your installation directory is on PATH. If execution fails, check the platform and release requirements.
 
-## Troubleshooting GitHub Pages
+## Troubleshooting installation
 
-If the GitHub Pages command returns 404, confirm that GitHub Pages is configured to deploy with GitHub Actions and that the latest deployment completed successfully. The build copies `public/install.sh` into the exported site. If the content is stale, run `npm run sync` and redeploy.
+If the Cloudflare Workers command returns 404 or HTML instead of a shell script, check that the latest Worker deployment completed successfully and that `/install.sh` is served from the exported `public/install.sh` asset. Download the script first to inspect it before running it:
 
 You can inspect the response headers with:
 
 ```bash
-curl -fI https://crossberry-in.github.io/mozhi-doc/install.sh
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh -o install.sh
+head -n 5 install.sh
+sh install.sh
+
+# Direct repository fallback:
 curl -fI https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh
 ```
 
