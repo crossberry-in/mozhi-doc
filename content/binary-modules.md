@@ -88,11 +88,11 @@ abi = "1"
 add = 2                    # name = arity ("variadic" = any count)
 ```
 
-The identity rule: `mz_module_init` must report the **container identity** — the `[package]` name (`my-mod`), while imports use the `[mzx]` module name (`my_mod`; the resolver maps hyphens/underscores both ways).
+The identity rule: `mz_module_init` must report the **container identity** — the [package] name (`my-mod`), while imports use the [mzx] module name (`my_mod`; the resolver maps hyphens/underscores both ways).
 
 ## One-command builds
 
-With a `[build]` section the whole pipeline is one command — the toolchain compiles and the runtime wraps:
+With a [build] section the whole pipeline is one command — the toolchain compiles and the runtime wraps:
 
 ```sh
 mz pkg build --format mzx .
@@ -123,7 +123,7 @@ lists exactly what IS published and the maintainer fix). The downloaded
 container is still platform-verified against its own header at install
 time.
 
-The reusable release workflow builds on `ubuntu-latest` AND
+The release workflow builds on `ubuntu-latest` AND
 `ubuntu-24.04-arm`, producing each platform's artifact natively with its
 `.sha256` sidecar, and merges a `release-manifest.json` that lists every
 platform. Two platforms that would publish the same filename fail the
@@ -131,7 +131,7 @@ release (one would silently overwrite the other).
 
 ## Releasing with GitHub Actions
 
-The reusable workflow `crossberry-in/mozhi/.github/workflows/mzx-release.yml` runs the full pipeline with least-privilege permissions: validate manifest → detect the `[build]` language → compile → package (per-platform matrix: `ubuntu-latest` + `ubuntu-24.04-arm`) → verify identity/ABI without executing code → binary-only install + source-leak check → smoke tests → SHA-256 sidecar → merged `release-manifest.json` → publish the GitHub Release. A failure anywhere skips publishing.
+A reusable GitHub Actions workflow can run the full pipeline with least-privilege permissions: validate manifest → detect the [build] language → compile → package (per-platform matrix) → verify identity/ABI without executing code → binary-only install + source-leak check → smoke tests → SHA-256 sidecar → merged release manifest → publish the GitHub Release. A failure anywhere skips publishing. Configure the workflow in your own package repository.
 
 ## Verifying without running
 
@@ -154,6 +154,6 @@ A module executes native machine code with the full privileges of the `mz` proce
 | PKG013 | built for another platform or ABI |
 | PKG014 | container metadata and module identity disagree |
 | PKG016 | SHA-256 sidecar mismatch / unsafe files in the tree |
-| BLD001 | `[build]` toolchain failed or artifact not a shared library |
+| BLD001 | [build] toolchain failed or artifact not a shared library |
 
 Every code links to a full page in the error reference at /errors/.
