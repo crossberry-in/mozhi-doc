@@ -2,17 +2,17 @@
 
 **Mozhi (மொழி)** is a programming language built around a simple idea: code should be easy to read, write, and understand.
 
-This README is a language user guide. It covers installing Mozhi, writing programs, using the CLI, and understanding the current execution engines. The latest documented Mozhi release is **3.13.2**; always check the release notes for platform assets and feature details.
+This README is a language user guide. It covers installing Mozhi, writing programs, using the CLI, and understanding the current execution engines. The latest documented Mozhi release is **3.17.0**; always check the release notes for platform assets and feature details.
 
 ## Install Mozhi
 
 Install the latest published release:
 
 ```sh
-curl -fsSL https://crossberry-in.github.io/mozhi-doc/install.sh | sh
+curl -fsSL https://mozhi-doc.mozhicb.workers.dev/install.sh | sh
 ```
 
-GitHub installer alternative:
+Direct GitHub installer alternative:
 
 ```sh
 curl -fsSL https://github.com/crossberry-in/mozhi-doc/raw/main/install.sh | sh
@@ -181,15 +181,15 @@ Unsupported features should produce clear errors. Do not assume the compiler sil
 
 ## Learn more
 
-- [Mozhi documentation](https://crossberry-in.github.io/mozhi-doc/)
-- [Installation guide](https://crossberry-in.github.io/mozhi-doc/docs/installation/)
-- [Quick start](https://crossberry-in.github.io/mozhi-doc/docs/quick-start/)
-- [Variables and values](https://crossberry-in.github.io/mozhi-doc/docs/variables/)
-- [Functions](https://crossberry-in.github.io/mozhi-doc/docs/functions/)
-- [Native toolchain](https://crossberry-in.github.io/mozhi-doc/docs/native-toolchain/)
-- [Imports and modules](https://crossberry-in.github.io/mozhi-doc/docs/imports/)
-- [Package manager](https://crossberry-in.github.io/mozhi-doc/docs/package-manager/)
-- [Roadmap](https://crossberry-in.github.io/mozhi-doc/docs/roadmap/)
+- [Mozhi documentation](https://mozhi-doc.mozhicb.workers.dev/)
+- [Installation guide](https://mozhi-doc.mozhicb.workers.dev/docs/installation/)
+- [Quick start](https://mozhi-doc.mozhicb.workers.dev/docs/quick-start/)
+- [Variables and values](https://mozhi-doc.mozhicb.workers.dev/docs/variables/)
+- [Functions](https://mozhi-doc.mozhicb.workers.dev/docs/functions/)
+- [Native toolchain](https://mozhi-doc.mozhicb.workers.dev/docs/native-toolchain/)
+- [Imports and modules](https://mozhi-doc.mozhicb.workers.dev/docs/imports/)
+- [Package manager](https://mozhi-doc.mozhicb.workers.dev/docs/package-manager/)
+- [Roadmap](https://mozhi-doc.mozhicb.workers.dev/docs/roadmap/)
 
 ## Contributors
 
