@@ -202,5 +202,4 @@ The directory is for discovery and verification; dependency installation is perf
 
 - [mz lib directory](https://mzlib.vercel.app/)
 - [mz lib About](https://mzlib.vercel.app/about)
-- [Library API and verification implementation](https://github.com/crossberry-in/Library)
 - [Mozhi documentation](https://mozhi-doc.mozhicb.workers.dev/)
