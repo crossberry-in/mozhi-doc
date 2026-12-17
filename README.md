@@ -189,6 +189,8 @@ Unsupported features should produce clear errors. Do not assume the compiler sil
 - [Native toolchain](https://mozhi-doc.mozhicb.workers.dev/docs/native-toolchain/)
 - [Imports and modules](https://mozhi-doc.mozhicb.workers.dev/docs/imports/)
 - [Package manager](https://mozhi-doc.mozhicb.workers.dev/docs/package-manager/)
+- [mz lib — package directory](https://mzlib.vercel.app/)
+- [mz lib guide](https://mozhi-doc.mozhicb.workers.dev/docs/mz-lib/)
 - [Roadmap](https://mozhi-doc.mozhicb.workers.dev/docs/roadmap/)
 
 ## Contributors
