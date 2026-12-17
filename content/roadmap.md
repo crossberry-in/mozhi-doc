@@ -5,15 +5,15 @@ section: Resources
 icon: route
 order: 16
 ---
-The latest documented Mozhi release is **3.16.0**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.16.0 or a new release announcement. Check the release notes for changes after that baseline.
+The latest documented Mozhi release is **3.16.0**. The native capability details below describe the recorded experimental **3.11.0** baseline; they are not a verified feature inventory for 3.16.0 or a new release announcement. Check the [official releases](/docs/releases/) for changes after that baseline.
 
 ## Release cadence, recorded
 
-The distribution side moved quickly across the 3.16.0 cycle — eight recorded releases in seven days, each with its own CHANGELOG entry:
+The distribution side moved quickly across the 3.16.0 cycle — eight recorded releases in seven days, each with its own release notes:
 
 ![Release timeline from 3.13.0 to 3.16.0: public distribution, native backend, version unification, packages and MZX libraries, package repair, one-command builds, platform installs, MZX ABI v2](/images/release-timeline.svg)
 
-The [CHANGELOG](https://github.com/crossberry-in/mozhi/blob/main/CHANGELOG.md) is the authoritative record; the sections below describe what each cycle set out to do.
+The official release notes are the authoritative record; the sections below describe what each cycle set out to do.
 
 ## Current baseline
 
@@ -32,7 +32,7 @@ Three workstreams target the 3.14.0 release. Everything marked PLANNED is design
 
 ### Package manager and MZX library system — M1+M2 shipped in 3.14.0
 
-A universal package layer around the existing module system and MZX 2.0 toolchain. Milestones M1 (package infrastructure) and M2 (source imports) shipped in [3.14.0](https://github.com/crossberry-in/mozhi-doc/releases/tag/v3.14.0), including the install scope model (`mz i <source>` for project-local `.pkg/` installs, `mz i -g` for global `~/.mozhi/packages` installs) and the auto-written `pkg.json` registries; see [package manager](/docs/package-manager/) for the full design and the honest boundary list.
+A universal package layer around the existing module system and MZX 2.0 toolchain. Milestones M1 (package infrastructure) and M2 (source imports) shipped in 3.14.0, including the install scope model (`mz i <source>` for project-local `.pkg/` installs, `mz i -g` for global `~/.mozhi/packages` installs) and the auto-written `pkg.json` registries; see [package manager](/docs/package-manager/) for the full design and the honest boundary list.
 
 | Workstream | Scope | Status |
 | --- | --- | --- |
@@ -86,4 +86,4 @@ A future enters user documentation as an available feature only when a published
 
 ## Release policy
 
-The roadmap does not authorize a version bump, package publication, or release. Always consult the [official releases](https://github.com/crossberry-in/mozhi-doc/releases) for actual distributable artifacts.
+The roadmap does not authorize a version bump, package publication, or release. Always consult the [official releases](/docs/releases/) for actual distributable artifacts.
