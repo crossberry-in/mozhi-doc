@@ -230,4 +230,4 @@ Core test suites (32 package-manager checks plus the 23-check resolver suite) us
 
 ## Related documentation
 
-Read [imports and modules](/docs/imports/) for the language-level module interface, [errors](/docs/errors/) for the structured diagnostics registry, and [installation](/docs/installation/) for installing a Mozhi distribution.
+Read [mz lib](/docs/mz-lib/) to discover and review community packages, [imports and modules](/docs/imports/) for the language-level module interface, [errors](/docs/errors/) for the structured diagnostics registry, and [installation](/docs/installation/) for installing a Mozhi distribution.
