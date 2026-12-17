@@ -1,6 +1,6 @@
 // Keeps public/install.sh identical to the canonical installer at the repo
 // root. The canonical file lives at the root so the release notes' one-liner
-// (raw.githubusercontent.com/crossberry-in/mozhi-doc/main/install.sh) always
+// (raw.githubusercontent.com/crossberry-in/mz-docs/main/install.sh) always
 // works; the copy under public/ makes the static site serve the same script
 // at /install.sh.
 import assert from 'node:assert/strict';
